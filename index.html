@@ -48,6 +48,10 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
  header>button:not(#burger){display:none;order:3;width:100%}
  header.open{flex-wrap:wrap}header.open>button:not(#burger){display:block}
 }
+@media(max-width:760px){
+ .paper{max-height:88vh;max-height:88dvh;padding-bottom:0}
+ .paper .row{position:sticky;bottom:0;z-index:2;background:#f1e8d0;padding:10px 0 14px;box-shadow:0 -6px 10px -6px #0004}
+}
 </style></head><body>
 <header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
 <div class="stat">CASH <b id="cash"></b></div>
