@@ -58,6 +58,10 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 #gate button{padding:15px;font-size:19px}
 #gate input[type=text],#gate input[type=password]{font-size:17px;padding:13px;background:#f1e8d0;border:0;color:#2b2118;width:100%}
 #gate .err{color:#ff8b7e;min-height:1.2em}
+.card.run{outline:3px solid #8f1d16}.crooks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.crooks span{font-size:11px;text-align:center;width:76px}.crooks svg{border-radius:50%;animation:bob .7s infinite alternate}
+.crooks.done svg{animation:none}@keyframes bob{to{transform:translateY(-6px)}}
+.up{border:2px dashed #8f1d16;padding:8px;margin:10px 0;text-align:center;font-size:13px}.up button{margin:4px 2px;font-size:12px}
 </style></head><body>
 <div id="gate"></div>
 <header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
@@ -136,10 +140,10 @@ function render(){
  $('cash').textContent='$'+Math.round(S.cash).toLocaleString();$('fuzz').style.width=S.fuzz+'%';
  $('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)];
  $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
- $('crew').innerHTML=S.crew.map((c,i)=>`<div class="card ${c.job||c.jail?'busy':''}" style="--r:${(c.f%5)-2}deg">${face(c)}<b>${esc(c.n)}</b>${radar(c.s,null,1)}<p>Lv ${c.l} · ${esc(c.b)}</p><p>${c.jail?'🔒 IN JAIL':c.job?'🏃 ON A JOB':'😎 available'}</p></div>`).join('')||'<div class="msg">You have nobody. Check the book.</div>';
+ $('crew').innerHTML=S.crew.map((c,i)=>`<div class="card ${c.job||c.jail?'busy':''}" style="--r:${(c.f%5)-2}deg">${face(c)}<b>${esc(c.n)}</b>${radar(c.s,null,1)}<p>Lv ${c.l} · ${esc(c.b)}</p><p>${c.jail?'🔒 IN JAIL':c.job?'🏃 ON A JOB':'😎 available'}</p>${c.pts>0?'<button id="lvl">⬆️ Level up</button>':''}</div>`).join('')||'<div class="msg">You have nobody. Check the book.</div>';
  $('book').innerHTML=S.book.map(c=>`<div class="card" style="--r:${2-(c.f%5)}deg">${face(c)}<b>${esc(c.n)}</b><p>${esc(c.b)}</p><p>${ST.map((s,i)=>s+' '+(c.h.includes(i)&&!c.checked?'??':c.s[i])).join('<br>')}</p>${c.checked?`<p><b>${c.mole?'🐀 THIS IS A COP':c.fake?'🤥 LYING ABOUT EVERYTHING':'✅ clean-ish'}</b></p>`:`<button data-check="${c.k}">Background check $250</button>`}<div class="row"><button data-hire="${c.k}">Hire $400</button><button class="alt" data-pass="${c.k}">Nah</button></div></div>`).join('');
  const now=Date.now();
- $('jobs').innerHTML=S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j];return`<div class="card" style="--r:0deg"><b>${esc(j[0])}</b><p>${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>esc(c.n)).join(', ')}</p><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div>${p>=100?`<div class="row"><button data-open="${r.id}">How'd it go?</button></div>`:`<p data-left="${r.id}"></p>`}</div>`}).join('')+
+ $('jobs').innerHTML=S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j];return`<div class="card run" style="--r:0deg"><b>${p>=100?'THEY\'RE BACK':'DOING IT RIGHT NOW'}</b><b>${esc(j[0])}</b><div class="crooks ${p>=100?'done':''}">${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>`<span>${face(c,56)}<br>${esc(c.n)}</span>`).join('')}</div><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div>${p>=100?`<div class="row"><button data-open="${r.id}">How'd it go?</button></div>`:`<p data-left="${r.id}"></p>`}</div>`}).join('')+
  JOBS.map((j,i)=>`<div class="card" style="--r:${(i*7%5)-2}deg"><span class="tag" style="background:${TIER[j[1]][1]}">${TIER[j[1]][0]}</span><b>${esc(j[0])}</b>${j[1]<3?radar(j[4],null,1):''}<p>${esc(j[5])}</p><p>${j[3]?'$'+j[3].toLocaleString():'Fuzz goes DOWN'} · ${j[2]<60?j[2]+'s':j[2]/60+' min'}</p><div class="row"><button data-plan="${i}">Plan it</button></div></div>`).join('');
  $('log').innerHTML=S.log.map(m=>`<div class="msg">${esc(m)}</div>`).join('');
 }
@@ -157,7 +161,7 @@ function resolve(rid){const ix=S.runs.findIndex(r=>r.id==rid);if(ix<0)return;con
  else{let o=r.o-t.filter(c=>c.fake).length*25;t.filter(c=>c.fake).forEach(c=>{out.push(c.n+' lied about every single skill. Tried to pick a lock with a churro.');c.s=c.s.map(_=>1);c.fake=false});
   const moles=t.filter(c=>c.mole);if(moles.length){S.fuzz+=25;o=0;moles.forEach(c=>{out.push('🐀 '+c.n+' was a COP. He is reading everyone their rights. We have removed him from the group chat.');S.crew.splice(S.crew.indexOf(c),1)});t=t.filter(c=>!c.mole)}
   if(Math.random()*100<o){const gross=j[3]*(R(80,130)/100),mine=gross*(100-r.cut)/100;S.cash+=mine;S.earned+=mine;S.done++;won=true;out.push('✅ '+j[0]+': it worked?? Your cut: $'+Math.round(mine).toLocaleString());
-   t.forEach(c=>{out.push('💵 '+c.n+' got paid $'+Math.round(gross*r.cut/100/t.length).toLocaleString()+'.');if(Math.random()<.3)out.push('🧪 '+c.n+' '+P(['immediately spent it on meth.','smoked meth and reorganized a Waffle House.','did some meth and is now building a deck. Not his deck.','smoked meth and has a lot of thoughts about pigeons.']));c.x+=(j[1]+1)*(t.length==1?70:40);while(c.x>=100){c.x-=100;c.l++;const k=R(0,4);c.s[k]=Math.min(10,c.s[k]+1);c.s[R(0,4)]=Math.min(10,c.s[R(0,4)]+1);out.push('⬆️ '+c.n+' is level '+c.l+'. Better at '+ST[k]+'. Worse to be around.')}})}
+   t.forEach(c=>{out.push('💵 '+c.n+' got paid $'+Math.round(gross*r.cut/100/t.length).toLocaleString()+'.');if(Math.random()<.3)out.push('🧪 '+c.n+' '+P(['immediately spent it on meth.','smoked meth and reorganized a Waffle House.','did some meth and is now building a deck. Not his deck.','smoked meth and has a lot of thoughts about pigeons.']));c.x+=(j[1]+1)*(t.length==1?70:40);while(c.x>=100){c.x-=100;c.l++;c.pts=(c.pts||0)+1;out.push('⬆️ '+c.n+' is level '+c.l+'. Worse to be around.')}})}
   else{const owe=Math.round(j[3]*.08)+100*t.length;S.cash-=owe;S.fuzz+=10+j[1]*9;out.push('❌ '+j[0]+': catastrophic. You still owe the crew $'+owe.toLocaleString()+'.');
    if(t.length)out.push('🚔 '+P(t).n+' '+P(['told the police everything, including things that did not happen.','drew the police a map to your house. It is a good map.','snitched in under four seconds. They had not asked a question yet.','told the police it was you and spelled your name right.']));
    t.forEach(c=>{const d=Math.random();if(d<.12){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else if(d<.4){c.jail=Date.now()+90000;out.push('🔒 '+c.n+' is in jail for a bit. He says the food is better.')}})}
@@ -168,18 +172,21 @@ function resolve(rid){const ix=S.runs.findIndex(r=>r.id==rid);if(ix<0)return;con
  if(!S.crew.length&&S.cash<400){S.cash+=400;out.push('Your mom slid $400 under the door. She does not want to know.')}
  S.fuzz=Math.min(100,S.fuzz);S.over=S.fuzz>=100;out.slice().reverse().forEach(say);save();render();
  if(S.over)return paper();
- show(`<h3>THE REPORT</h3><p><b>${esc(j[0])}</b></p>${j[1]<3?`<div style="text-align:center">${radar(have,j[4],0,1)}<div class="pct" style="font-size:38px;color:${won?'#2f7d4c':'#8f1d16'}">🎯 ${Math.round(r.o)}% · ${won?'SUCCESS':'FAILED'}</div><p style="font-size:12px"><span style="color:#c07f10">■</span> what you sent &nbsp; □ what the job needed &nbsp; <span style="color:#2f9d5c">■</span> overlap</p><p style="font-size:13px">${ST.map((n,i)=>`${n}: ${+have[i].toFixed(1)} / ${j[4][i]} ${have[i]>=j[4][i]?'✅':'❌'}`).join('<br>')}</p></div>`:''}${out.map(m=>`<p>${esc(m)}</p>`).join('')}<div class="row"><button id="x">Back to the board</button></div>`)}
+ show(`<h3>THE REPORT</h3><p><b>${esc(j[0])}</b></p>${j[1]<3?`<div style="text-align:center">${radar(have,j[4],0,1)}<div class="pct" style="font-size:38px;color:${won?'#2f7d4c':'#8f1d16'}">🎯 ${Math.round(r.o)}% · ${won?'SUCCESS':'FAILED'}</div><p style="font-size:12px"><span style="color:#c07f10">■</span> what you sent &nbsp; □ what the job needed &nbsp; <span style="color:#2f9d5c">■</span> overlap</p><p style="font-size:13px">${ST.map((n,i)=>`${n}: ${+have[i].toFixed(1)} / ${j[4][i]} ${have[i]>=j[4][i]?'✅':'❌'}`).join('<br>')}</p></div>`:''}<div id="ups">${ups()}</div>${out.map(m=>`<p>${esc(m)}</p>`).join('')}<div class="row"><button id="x">Back to the board</button></div>`)}
+function ups(){return S.crew.filter(c=>c.pts>0).map(c=>`<div class="up"><b>${esc(c.n)} leveled up. What does he get better at?</b><br>${ST.map((n,i)=>c.s[i]<10?`<button data-up="${c.k}" data-i="${i}">${n} ${c.s[i]} → ${c.s[i]+1}</button>`:'').join('')}</div>`).join('')}
 function paper(){show(`<div style="text-align:center"><small>THE DAILY SNITCH · FINAL EDITION</small><h3 style="font-size:46px">MASTERMIND CAUGHT</h3><p>after ${S.done} successful crimes, $${Math.round(S.earned).toLocaleString()} stolen and ${S.dead} funerals.</p><p><i>"He seemed normal," said a man named Soup.</i></p><div class="row"><button id="again">New empire</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  const hd=document.querySelector('header');if(b.id=='burger'){hd.classList.toggle('open');return}hd.classList.remove('open');
  if(d.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.board').forEach(x=>x.classList.toggle('on',x.id=='p-'+d.t));return}
  if(b.id=='again'){fresh();hide();save();render();return}
  if(S.over)return paper();
+ if(d.up){const c=S.crew.find(c=>c.k==d.up);if(c&&c.pts>0){c.s[d.i]=Math.min(10,c.s[d.i]+1);c.pts--;say('💪 '+c.n+' got better at '+ST[d.i]+'.');save();render();$('ups').innerHTML=ups()}return}
+ if(b.id=='lvl'){show(`<h3>LEVEL UP</h3><div id="ups">${ups()}</div><div class="row"><button id="x">Back to the board</button></div>`);return}
  if(d.plan)return plan(+d.plan);
  if(d.open)return resolve(d.open);
  if(b.id=='x')return hide();
  if(b.id=='go'){const j=JOBS[open_.j],n=Date.now();open_.keys=open_.keys.filter(k=>S.crew.some(c=>c.k==k&&!c.job&&!c.jail));if(!open_.keys.length)return draw();
-  S.runs.push({id:Math.random().toString(36).slice(2),j:open_.j,keys:open_.keys,a:n,z:n+j[2]*1000,o:odds(open_.keys,j),have:team(open_.keys).have,cut:open_.cut,dem:open_.dem});S.crew.forEach(c=>{if(open_.keys.includes(c.k))c.job=1});say('📱 Crew dispatched: '+j[0]);hide()}
+  S.runs.push({id:Math.random().toString(36).slice(2),j:open_.j,keys:open_.keys,a:n,z:n+j[2]*1000,o:odds(open_.keys,j),have:team(open_.keys).have,cut:open_.cut,dem:open_.dem});S.crew.forEach(c=>{if(open_.keys.includes(c.k))c.job=1});say('📱 Crew dispatched: '+j[0]);hide();setTimeout(()=>scrollTo(0,0))}
  else if(d.check){if(S.cash<250)return alert('You are too broke to be suspicious.');S.cash-=250;S.book.find(c=>c.k==d.check).checked=true}
  else if(d.hire){if(S.cash<400)return alert('You cannot afford this idiot.');S.cash-=400;const i=S.book.findIndex(c=>c.k==d.hire),c=S.book.splice(i,1)[0];S.crew.push(c);S.book.push(person(R(1,6)));say('🤝 '+c.n+' has joined. God help us.')}
  else if(d.pass){S.book.splice(S.book.findIndex(c=>c.k==d.pass),1);S.book.push(person(R(1,6)))}
