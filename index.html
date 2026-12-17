@@ -52,11 +52,19 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
  .paper{max-height:88vh;max-height:88dvh;padding-bottom:0}
  .paper .row{position:sticky;bottom:0;z-index:2;background:#f1e8d0;padding:10px 0 14px;box-shadow:0 -6px 10px -6px #0004}
 }
+#gate{position:fixed;inset:0;z-index:20;display:none;background:#0c0907 radial-gradient(ellipse at 50% 20%,#4a1a12,#0c0907 70%);color:#f3e6c4;overflow:auto;padding:24px;text-align:center}
+#gate .in{max-width:420px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#gate q{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:2px}
+#gate button{padding:15px;font-size:19px}
+#gate input[type=text],#gate input[type=password]{font-size:17px;padding:13px;background:#f1e8d0;border:0;color:#2b2118;width:100%}
+#gate .err{color:#ff8b7e;min-height:1.2em}
 </style></head><body>
+<div id="gate"></div>
 <header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
 <div class="stat">CASH <b id="cash"></b></div>
 <div class="stat">THE FUZZ <b id="fuzzT"></b><div class="fz"><i id="fuzz"></i></div></div>
 <div class="stat" id="rank"></div>
+<button id="acct" class="alt"></button>
 <button id="burger" aria-label="Menu">☰</button>
 <button class="alt" id="bribe">Donate to the fuzz ($1,500)</button>
 <button class="alt" id="low">Lay low ($400)</button>
@@ -92,7 +100,8 @@ const JOBS=[
 const TIER=[['DECENT','#5d6b2f'],['GOOD','#96660d'],['GREAT','#8f1d16'],['BAIT','#222']];
 const LIFE=['%s\'s coffee had no creamer. They are in a dark place.','%s\'s nephew is having a baby. The nephew is 9.','%s is stuck in traffic. It is a parking lot. They are parked.','%s won a raffle and it was a second raffle.','%s asked what our dental plan is.','%s got married. It did not come up until now.','%s bought a boat. No follow up questions, please.','%s wants it noted that you looked at them funny.','%s has baby mama drama with a woman named Big Linda.'];
 const DEATH=['%s was hit by a train. A slow one. We all had time.','%s drowned in a ball pit.','%s was hit by a bus. Good news: we have a bus.','%s tried to pet a moose.','%s was struck by lightning while saying "what are the odds".'];
-let id=localStorage_get('wb_id'),S,open_=null;
+try{if(localStorage.getItem('wb_forget')&&!sessionStorage.getItem('wb_live'))['wb_id','wb_save','wb_user','wb_forget'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+let id=localStorage_get('wb_id'),S,open_=null,switching=false;
 function localStorage_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function localStorage_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,7 +116,7 @@ function fresh(){S=null;const s={cash:1500,fuzz:10,crew:[],book:[],runs:[],log:[
  for(let i=0;i<3;i++)s.book.push(person(3));say('Welcome, boss. Pick a score, pick your idiots, try not to go to prison.')}
 function say(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,60)}
 async function rpc(f,b){const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
-let st;function save(){S.t=Date.now();localStorage_set('wb_save',JSON.stringify(S));clearTimeout(st);st=setTimeout(()=>rpc('warboard_save',{p_id:id,p_state:S}).catch(_=>{}),400)}
+let st;function save(){if(switching)return;S.t=Date.now();localStorage_set('wb_save',JSON.stringify(S));clearTimeout(st);st=setTimeout(()=>rpc('warboard_save',{p_id:id,p_state:S}).catch(_=>{}),400)}
 function face(c,w=86){let z=c.f;const r=n=>{z=(z*16807)%2147483647;return z%n};
  const skin=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'][r(5)],hair=['#111','#6b3a12','#c9a227','#b33','#ddd','#3a7'][r(6)],bg=['#7d8c8a','#9b8566','#8a6f7d','#6f7f95'][r(4)],hs=r(4),ac=r(5),m=r(3);
  const H=['<path d="M22 42Q20 8 50 10T78 42Q65 24 50 28T22 42" fill="H"/>','<circle cx="50" cy="24" r="30" fill="H"/>','<path d="M43 26L50 0L57 26" fill="H"/>',''][hs].replace(/"H"/g,'"'+hair+'"');
@@ -181,6 +190,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  save();render()});
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k&&open_){open_.keys=open_.keys.includes(k)?open_.keys.filter(x=>x!=k):open_.keys.concat(k);draw()}});
 document.addEventListener('input',e=>{if(e.target.id=='cut'){open_.cut=+e.target.value;$('cv').textContent=open_.cut+'%';$('kv').textContent=100-open_.cut+'%'}});
+const LINES=['These assholes spit in your spaghetti.','Someone kicked your dog.','"I will kick you out of New York." - a dentist','Your landlord called your mother "adequate."','They cancelled your grandma. From bingo. For life.','A man in loafers laughed at your Kia.'];
+const G=$('gate'),wbGateOff=()=>{G.style.display='none';localStorage_set('wb_seen','1')};
+function intro(){G.innerHTML=`<div class="in"><q>${LINES[Math.floor(Math.random()*LINES.length)]}</q><button id="g-go">Fuck them</button><button id="g-in" class="alt">I already have a crew</button></div>`;G.style.display='block';
+ $('g-go').onclick=wbGateOff;$('g-in').onclick=()=>login(false)}
+function login(make){const u=localStorage_get('wb_user');
+ if(u){G.innerHTML=`<div class="in"><q>${u}</q><button id="g-x">Back to work</button><button id="g-out" class="alt">Log out</button></div>`;G.style.display='block';$('g-x').onclick=wbGateOff;
+  $('g-out').onclick=async()=>{clearTimeout(st);try{await rpc('warboard_save',{p_id:id,p_state:S})}catch(e){alert('No connection. Still logged in so nothing is lost.');return}switching=true;['wb_id','wb_save','wb_user','wb_forget','wb_seen'].forEach(k=>localStorage.removeItem(k));location.reload()};return}
+ G.innerHTML=`<form class="in"><q>${make?'Name your operation.':'Who the hell are you?'}</q><input type="text" id="g-u" placeholder="username" autocapitalize="none" autocomplete="username"><input type="password" id="g-p" placeholder="password" autocomplete="${make?'new-password':'current-password'}"><label><input type="checkbox" id="g-r" checked> Remember me</label><div class="err"></div><button>${make?'Save my crew':'Log in'}</button><button type="button" id="g-sw" class="alt">${make?'I already have a login':'New here? Make a login'}</button><button type="button" id="g-x" class="alt">Back</button></form>`;G.style.display='block';
+ $('g-sw').onclick=()=>login(!make);$('g-x').onclick=wbGateOff;
+ G.querySelector('form').onsubmit=async e=>{e.preventDefault();const er=G.querySelector('.err'),n=$('g-u').value.trim().toLowerCase(),pw=$('g-p').value,keep=$('g-r').checked;er.textContent='...';
+  try{if(make){const r=await rpc('warboard_save',{p_id:id,p_state:S}).then(_=>rpc('warboard_signup',{p_user:n,p_pass:pw,p_id:id}));if(r!='ok'){er.textContent=r;return}}
+   else{const i=await rpc('warboard_login',{p_user:n,p_pass:pw});if(!i){er.textContent='Wrong name or password.';return}
+    const c=await rpc('warboard_load',{p_id:i});switching=true;clearTimeout(st);id=i;localStorage_set('wb_id',i);if(c)localStorage_set('wb_save',JSON.stringify(c));else localStorage.removeItem('wb_save')}
+   localStorage_set('wb_user',n);if(keep)localStorage.removeItem('wb_forget');else{localStorage_set('wb_forget','1');sessionStorage.setItem('wb_live','1')}
+   $('acct').textContent=n;wbGateOff();if(!make)location.reload()}catch(x){switching=false;er.textContent='No connection. Try again.'}}}
+$('acct').textContent=localStorage_get('wb_user')||'Log in';
+$('acct').addEventListener('click',()=>login(false));
+if(!localStorage_get('wb_seen'))intro();
 (async()=>{let loc=null,rem=null;try{loc=JSON.parse(localStorage_get('wb_save_'+id)||localStorage_get('wb_save'))}catch(e){}
  try{rem=await Promise.race([rpc('warboard_load',{p_id:id}),new Promise((_,n)=>setTimeout(n,4000))])}catch(e){}
  S=rem||loc;if(!S||!S.crew)fresh();save();render();if(S.over)paper();
