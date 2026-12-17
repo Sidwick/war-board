@@ -115,6 +115,12 @@ header,.tabs{flex:none}
 @media(max-width:760px){.grid{display:flex!important;flex-direction:column}.board.on#p-jobs{display:flex}#jobs{max-height:52%}#prompt{font-size:14px;padding:8px}}
 #gate .who svg{border-radius:50%;width:150px;height:150px;margin:auto;box-shadow:0 8px 30px #000}
 #gate small{letter-spacing:4px;color:#d9a520}#gate q.s{font-size:27px}
+@media(max-width:760px){
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom));box-sizing:border-box}
+ #modal{padding:8px 12px calc(70px + env(safe-area-inset-bottom));place-items:center}
+ .paper{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))}
+ #gate{padding-bottom:80px}
+}
 </style></head><body>
 <div id="gate"></div>
 <header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
