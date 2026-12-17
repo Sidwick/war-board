@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WAR BOARD</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Special Elite',Courier,monospace;color:#2b2118;background:#0c0907 radial-gradient(ellipse at 50% -10%,#3b2b17,#0c0907 70%);min-height:100vh}
+header{display:flex;gap:16px;align-items:center;padding:10px 18px;color:#e8d9b8;flex-wrap:wrap}
+h1{font:400 38px Anton,Impact,sans-serif;letter-spacing:4px;margin:0;color:#f3e6c4;text-shadow:0 0 24px #ffb84a88}
+h1 small{display:block;font:12px 'Special Elite';letter-spacing:2px;color:#a8875a;text-shadow:none}
+.stat{border:1px solid #5a452a;padding:6px 10px;background:#15100a}
+.fz{width:180px;height:8px;background:#2a1d12;margin-top:4px}.fz i{display:block;height:100%;background:linear-gradient(90deg,#d9a520,#d4261c);transition:width .5s}
+button{font:inherit;cursor:pointer;background:#8f1d16;color:#f7ecd2;border:0;padding:7px 11px;box-shadow:2px 3px 0 #0008}
+button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}button.alt{background:#3a2e1f}
+.grid{display:grid;grid-template-columns:1fr 1.35fr .85fr;gap:14px;padding:0 14px 30px}
+.board{background:#8a5f33 radial-gradient(#0002 1px,transparent 1.5px) 0 0/6px 6px;border:10px solid #3d2714;border-radius:6px;box-shadow:inset 0 0 70px #000a,0 10px 30px #000;padding:12px;min-height:300px}
+.board h2{font:400 20px Anton,Impact;letter-spacing:3px;margin:0 0 12px;color:#f3e6c4;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:#efe5cc;padding:12px 8px 8px;position:relative;box-shadow:3px 5px 10px #0009;transform:rotate(var(--r));transition:transform .15s}
+.card:hover{transform:rotate(0) scale(1.03)}
+.card:before{content:'';position:absolute;top:-6px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6a5c,#8b0d06);box-shadow:2px 3px 4px #0008}
+.card b{display:block;font-size:14px;text-align:center}.card p{font-size:11px;margin:5px 0}
+.card svg{display:block;margin:auto}
+.card.busy{filter:sepia(.7) brightness(.8)}
+.tag{font-size:10px;padding:2px 5px;color:#fff;display:inline-block}
+.bar{height:9px;background:#0002;margin-top:6px}.bar i{display:block;height:100%;background:#8f1d16}
+.log{font-size:12px;max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{background:#efe5cc;padding:8px;border-left:4px solid #8f1d16}
+#modal{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:9;padding:12px}
+.paper{background:#f1e8d0;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:0 20px 60px #000}
+.paper h3{font:400 28px Anton,Impact;letter-spacing:2px;margin:0 0 6px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pick label{border:2px solid #0002;padding:5px;font-size:12px;cursor:pointer}.pick label.on{border-color:#8f1d16;background:#8f1d1618}
+.pick input{display:none}
+.pct{font:400 54px Anton,Impact;text-align:center}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tabs{display:none}
+@media(max-width:1150px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.grid{display:block;padding:0 8px 80px}.board{display:none}.board.on{display:block}
+ .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;background:#000}.tabs button{flex:1;padding:16px 4px;box-shadow:none;background:#111}.tabs button.on{background:#8f1d16}
+ h1{font-size:28px}.log{max-height:none}}
+</style></head><body>
+<header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
+<div class="stat">CASH <b id="cash"></b></div>
+<div class="stat">THE FUZZ <b id="fuzzT"></b><div class="fz"><i id="fuzz"></i></div></div>
+<div class="stat" id="rank"></div>
+<button class="alt" id="bribe">Donate to the fuzz ($1,500)</button>
+<button class="alt" id="low">Lay low ($400)</button>
+<button class="alt" id="link">Play on my phone</button>
+</header>
+<div class="grid">
+<section class="board" id="p-crew"><h2>THE IDIOTS</h2><div class="cards" id="crew"></div><h2 style="margin-top:22px">LITTLE BLACK BOOK</h2><div class="cards" id="book"></div></section>
+<section class="board on" id="p-jobs"><h2>THE SCORES</h2><div class="cards" id="jobs"></div></section>
+<section class="board" id="p-phone"><h2>THE BURNER</h2><div class="log" id="log"></div></section>
+</div>
+<nav class="tabs"><button data-t="phone">BURNER</button><button data-t="jobs" class="on">SCORES</button><button data-t="crew">CREW</button></nav>
+<div id="modal"><div class="paper" id="paper"></div></div>
+<script>
+const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
+const ST=['Speed','Stealth','Boom','Brains','Charm'];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NAMES='Mauve,Burnt Sienna,Big Wet Larry,Beige,Teal,Puce,Chartreuse,Taupe,Soup,Ochre,Little Gravy,Periwinkle,Cobalt,Damp Kevlar,Vermilion,Uncle Ham,Cerulean,Magenta,Crouton,Indigo,The Accountant,Mustard,Lilac,Noodles,Turquoise,Big Tiny,Saffron,Pickles,Ecru,Doctor Maybe'.split(',');
+const BIO=['Banned from three separate aquariums.','Says he knows karate. Has a brochure.','Once stole a church. Just the roof.','Brings her mother to everything.','Has never blinked on camera.','Resume is written in crayon. Excellent crayon.','Owns nine identical vans.','Whispers "classic" after every explosion.','Was legally dead for 40 minutes. Loved it.','Only speaks in movie quotes he got wrong.','Allergic to running.','Has a horse. Will not discuss the horse.'];
+const JOBS=[
+['Steal candy from a baby',0,15,120,[2,3,1,1,3],'The baby is alert.'],
+['Laundromat quarters',0,25,300,[2,4,1,2,1],'One witness. She is 94.'],
+['7-Eleven',0,40,650,[6,3,2,2,3],'The police are on watch. Bring someone fast.'],
+['Chevron, pump 4',0,60,1100,[4,4,7,3,1],'Door is welded shut. Bring boom.'],
+['Bingo hall',1,120,2600,[2,5,1,5,8],'Grandmas trust nobody. Bring charm.'],
+['Pawn shop',1,180,4200,[4,8,3,6,2],'Motion sensors and a parrot.'],
+['Yacht wedding',1,300,7500,[6,6,3,5,9],'Black tie. Do NOT send Larry types.'],
+['First National Bank',2,600,22000,[7,8,8,9,6],'Everything is bad in there.'],
+['The mayor\'s giraffe',2,900,40000,[9,9,4,8,8],'It is very tall. People will notice.'],
+['MONKEY STOLE YOUR PEACHES',2,1800,150000,[10,10,10,10,10],'Nobody has ever come back.'],
+['Rob a cop convention with a kazoo',3,20,0,[10,10,10,10,10],'BAIT. They will get busted. The fuzz will love it.'],
+['Shoplift from the FBI gift shop',3,30,0,[10,10,10,10,10],'BAIT. Send someone you do not like.']];
+const TIER=[['DECENT','#5d6b2f'],['GOOD','#96660d'],['GREAT','#8f1d16'],['BAIT','#222']];
+const LIFE=['%s\'s coffee had no creamer. They are in a dark place.','%s\'s nephew is having a baby. The nephew is 9.','%s is stuck in traffic. It is a parking lot. They are parked.','%s won a raffle and it was a second raffle.','%s asked what our dental plan is.','%s got married. It did not come up until now.','%s bought a boat. No follow up questions, please.','%s wants it noted that you looked at them funny.','%s has baby mama drama with a woman named Big Linda.'];
+const DEATH=['%s was hit by a train. A slow one. We all had time.','%s drowned in a ball pit.','%s was hit by a bus. Good news: we have a bus.','%s tried to pet a moose.','%s was struck by lightning while saying "what are the odds".'];
+let id=localStorage_get('wb_id'),S,open_=null;
+function localStorage_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function localStorage_set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if(UUID.test(location.hash.slice(1))){id=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
+if(!id||!UUID.test(id))id=crypto.randomUUID();
+localStorage_set('wb_id',id);
+function person(skill){const used=(S?S.crew.concat(S.book):[]).map(c=>c.n);let free=NAMES.filter(n=>!used.includes(n));
+ return{k:Math.random().toString(36).slice(2),n:free.length?P(free):P(NAMES)+' '+R(2,99),b:P(BIO),s:ST.map(_=>R(1,4+skill)),
+ h:[R(0,4),R(0,4)],x:0,l:1,f:R(1,1e6),mole:Math.random()<.18,fake:Math.random()<.15,checked:false,job:null,jail:0}}
+function fresh(){S=null;const s={cash:1500,fuzz:10,crew:[],book:[],runs:[],log:[],done:0,earned:0,dead:0,over:false,t:Date.now()};S=s;
+ for(let i=0;i<4;i++){const p=person(1);p.mole=p.fake=false;p.h=[];s.crew.push(p)}
+ for(let i=0;i<3;i++)s.book.push(person(3));say('Welcome, boss. Pick a score, pick your idiots, try not to go to prison.')}
+function say(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,60)}
+async function rpc(f,b){const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+let st;function save(){S.t=Date.now();localStorage_set('wb_save',JSON.stringify(S));clearTimeout(st);st=setTimeout(()=>rpc('warboard_save',{p_id:id,p_state:S}).catch(_=>{}),400)}
+function face(c,w=86){let z=c.f;const r=n=>{z=(z*16807)%2147483647;return z%n};
+ const skin=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'][r(5)],hair=['#111','#6b3a12','#c9a227','#b33','#ddd','#3a7'][r(6)],bg=['#7d8c8a','#9b8566','#8a6f7d','#6f7f95'][r(4)],hs=r(4),ac=r(5),m=r(3);
+ const H=['<path d="M22 42Q20 8 50 10T78 42Q65 24 50 28T22 42" fill="H"/>','<circle cx="50" cy="24" r="30" fill="H"/>','<path d="M43 26L50 0L57 26" fill="H"/>',''][hs].replace(/"H"/g,'"'+hair+'"');
+ const A=['','<rect x="27" y="40" width="46" height="14" rx="6" fill="#111"/>','<path d="M32 66Q50 54 68 66Q50 72 32 66" fill="#111"/>','<rect x="24" y="37" width="52" height="17" rx="8" fill="#000a"/>','<circle cx="63" cy="47" r="11" fill="none" stroke="#c9a227" stroke-width="3"/>'][ac];
+ const M=['<path d="M38 70Q50 80 62 70" stroke="#400" stroke-width="3" fill="none"/>','<path d="M38 75Q50 66 62 75" stroke="#400" stroke-width="3" fill="none"/>','<ellipse cx="50" cy="73" rx="8" ry="6" fill="#400"/>'][m];
+ return `<svg width="${w}" height="${w}" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${[20,40,60,80].map(y=>`<path d="M0 ${y}H100" stroke="#0002"/>`).join('')}${hs==1?H:''}<path d="M10 100Q50 70 90 100" fill="#222"/><ellipse cx="50" cy="52" rx="29" ry="36" fill="${skin}"/>${hs!=1?H:''}<circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/>${M}${A}</svg>`}
+function radar(have,need,c,ov){const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[100+Math.cos(a)*v*6.2,92+Math.sin(a)*v*6.2]};
+ const poly=vs=>vs.map((v,i)=>pt(i,v).join()).join(' ');
+ return `<svg width="${c?140:240}" viewBox="-28 0 256 190"><polygon points="${poly([10,10,10,10,10])}" fill="#221c15"/>${[3.3,6.6].map(k=>`<polygon points="${poly(Array(5).fill(k))}" fill="none" stroke="#6b5a35"/>`).join('')}
+ ${need?`<polygon points="${poly(need)}" fill="#fff2" stroke="#fff" stroke-width="1.5"/>`:''}<polygon points="${poly(have.map(v=>Math.min(10,v)))}" fill="#e8a02a99" stroke="#f0b040" stroke-width="2"/>
+ ${ov?`<polygon points="${poly(have.map((v,i)=>Math.min(v,need[i])))}" fill="#3fae6acc" stroke="#7ee2a0" stroke-width="1.5"/>`:''}
+ ${ST.map((s,i)=>{const[x,y]=pt(i,12.7);return`<text x="${x}" y="${y+4}" font-size="${c?17:13}" text-anchor="middle" fill="#2b2118">${c?['💨','🥷','💣','🧠','💬'][i]:s}</text>`}).join('')}</svg>`}
+const wage=c=>5+c.s.reduce((a,b)=>a+b,0)/3|0;
+function team(keys){const t=S.crew.filter(c=>keys.includes(c.k));return{t,have:ST.map((_,i)=>t.length?Math.min(10,Math.max(...t.map(c=>c.s[i]))+(t.length-1)*.6):0)}}
+function odds(keys,j){if(!keys.length)return 0;if(j[1]==3)return 0;const{t,have}=team(keys);let g=0,n=0;j[4].forEach((v,i)=>{g+=Math.min(v,have[i])*v;n+=v*v});return Math.max(5,Math.min(95,Math.round(Math.pow(g/n,1.6)*95)))}
+function render(){
+ $('cash').textContent='$'+Math.round(S.cash).toLocaleString();$('fuzz').style.width=S.fuzz+'%';
+ $('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)];
+ $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
+ $('crew').innerHTML=S.crew.map((c,i)=>`<div class="card ${c.job||c.jail?'busy':''}" style="--r:${(c.f%5)-2}deg">${face(c)}<b>${esc(c.n)}</b>${radar(c.s,null,1)}<p>Lv ${c.l} · ${esc(c.b)}</p><p>${c.jail?'🔒 IN JAIL':c.job?'🏃 ON A JOB':'😎 available'}</p></div>`).join('')||'<div class="msg">You have nobody. Check the book.</div>';
+ $('book').innerHTML=S.book.map(c=>`<div class="card" style="--r:${2-(c.f%5)}deg">${face(c)}<b>${esc(c.n)}</b><p>${esc(c.b)}</p><p>${ST.map((s,i)=>s+' '+(c.h.includes(i)&&!c.checked?'??':c.s[i])).join('<br>')}</p>${c.checked?`<p><b>${c.mole?'🐀 THIS IS A COP':c.fake?'🤥 LYING ABOUT EVERYTHING':'✅ clean-ish'}</b></p>`:`<button data-check="${c.k}">Background check $250</button>`}<div class="row"><button data-hire="${c.k}">Hire $400</button><button class="alt" data-pass="${c.k}">Nah</button></div></div>`).join('');
+ const now=Date.now();
+ $('jobs').innerHTML=S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j];return`<div class="card" style="--r:0deg"><b>${esc(j[0])}</b><p>${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>esc(c.n)).join(', ')}</p><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div>${p>=100?`<div class="row"><button data-open="${r.id}">How'd it go?</button></div>`:`<p data-left="${r.id}"></p>`}</div>`}).join('')+
+ JOBS.map((j,i)=>`<div class="card" style="--r:${(i*7%5)-2}deg"><span class="tag" style="background:${TIER[j[1]][1]}">${TIER[j[1]][0]}</span><b>${esc(j[0])}</b>${j[1]<3?radar(j[4],null,1):''}<p>${esc(j[5])}</p><p>${j[3]?'$'+j[3].toLocaleString():'Fuzz goes DOWN'} · ${j[2]<60?j[2]+'s':j[2]/60+' min'}</p><div class="row"><button data-plan="${i}">Plan it</button></div></div>`).join('');
+ $('log').innerHTML=S.log.map(m=>`<div class="msg">${esc(m)}</div>`).join('');
+}
+function show(h){$('paper').innerHTML=h;$('modal').style.display='grid'}
+function hide(){$('modal').style.display='none';open_=null}
+function plan(i){open_={j:i,keys:[],cut:30,need:R(20,45)};draw()}
+function draw(){const j=JOBS[open_.j],free=S.crew.filter(c=>!c.job&&!c.jail),{t,have}=team(open_.keys),dem=t.length?Math.min(70,open_.need+t.reduce((a,c)=>a+wage(c),0)/2|0):0;open_.dem=dem;
+ show(`<h3>${esc(j[0])}</h3><p>${esc(j[5])}</p><div class="pick">${free.map(c=>`<label class="${open_.keys.includes(c.k)?'on':''}"><input type="checkbox" data-k="${c.k}">${face(c,54)}${esc(c.n)}</label>`).join('')||'Everybody is busy or in prison, boss.'}</div>
+ ${j[1]<3?`<div style="text-align:center">${radar(have,j[4])}<div class="pct">🎯 ${odds(open_.keys,j)}%</div></div>
+ ${t.length?`<p>They want <b>${dem}%</b> ${P(['and a jet ski.','and an apology.','and to be called Captain.','and Fridays off.'])}<br>You offer them <b id="cv">${open_.cut}%</b>. You keep <b id="kv">${100-open_.cut}%</b>.</p><input type="range" id="cut" min="5" max="80" value="${open_.cut}" style="width:100%"><p><small>Lowball them and somebody might call the feds.</small></p>`:''}`:'<p><b>Whoever you send is going to prison. That is the point.</b></p>'}
+ <div class="row"><button id="go" ${t.length?'':'disabled'}>Send them</button><button class="alt" id="x">Never mind</button></div>`)}
+function resolve(rid){const ix=S.runs.findIndex(r=>r.id==rid);if(ix<0)return;const r=S.runs.splice(ix,1)[0],j=JOBS[r.j];let t=S.crew.filter(c=>r.keys.includes(c.k)),out=[];
+ t.forEach(c=>c.job=null);const have=r.have||team(r.keys).have;let won=false;
+ if(j[1]==3){t.forEach(c=>{S.crew.splice(S.crew.indexOf(c),1);out.push(c.n+' was arrested immediately. A tragedy. Anyway.')});S.fuzz=Math.max(0,S.fuzz-22*Math.min(2,t.length))}
+ else{let o=r.o-t.filter(c=>c.fake).length*25;t.filter(c=>c.fake).forEach(c=>{out.push(c.n+' lied about every single skill. Tried to pick a lock with a churro.');c.s=c.s.map(_=>1);c.fake=false});
+  const moles=t.filter(c=>c.mole);if(moles.length){S.fuzz+=25;o=0;moles.forEach(c=>{out.push('🐀 '+c.n+' was a COP. He is reading everyone their rights. We have removed him from the group chat.');S.crew.splice(S.crew.indexOf(c),1)});t=t.filter(c=>!c.mole)}
+  if(Math.random()*100<o){const gross=j[3]*(R(80,130)/100),mine=gross*(100-r.cut)/100;S.cash+=mine;S.earned+=mine;S.done++;won=true;out.push('✅ '+j[0]+': it worked?? Your cut: $'+Math.round(mine).toLocaleString());
+   t.forEach(c=>{out.push('💵 '+c.n+' got paid $'+Math.round(gross*r.cut/100/t.length).toLocaleString()+'.');if(Math.random()<.3)out.push('🧪 '+c.n+' '+P(['immediately spent it on meth.','smoked meth and reorganized a Waffle House.','did some meth and is now building a deck. Not his deck.','smoked meth and has a lot of thoughts about pigeons.']));c.x+=(j[1]+1)*(t.length==1?70:40);while(c.x>=100){c.x-=100;c.l++;const k=R(0,4);c.s[k]=Math.min(10,c.s[k]+1);c.s[R(0,4)]=Math.min(10,c.s[R(0,4)]+1);out.push('⬆️ '+c.n+' is level '+c.l+'. Better at '+ST[k]+'. Worse to be around.')}})}
+  else{const owe=Math.round(j[3]*.08)+100*t.length;S.cash-=owe;S.fuzz+=10+j[1]*9;out.push('❌ '+j[0]+': catastrophic. You still owe the crew $'+owe.toLocaleString()+'.');
+   if(t.length)out.push('🚔 '+P(t).n+' '+P(['told the police everything, including things that did not happen.','drew the police a map to your house. It is a good map.','snitched in under four seconds. They had not asked a question yet.','told the police it was you and spelled your name right.']));
+   t.forEach(c=>{const d=Math.random();if(d<.12){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else if(d<.4){c.jail=Date.now()+90000;out.push('🔒 '+c.n+' is in jail for a bit. He says the food is better.')}})}
+  if(r.cut<r.dem-12&&Math.random()<.5){S.fuzz+=15;out.push('🐀 Somebody on that job felt underpaid and had a long phone call with a man named Special Agent Doug.')}
+  if(S.cash<0){S.cash=0;S.fuzz+=20;out.push('💸 You missed payroll. The crew is "just talking" to the feds.')}}
+ if(S.crew.length&&Math.random()<.45){const c=P(S.crew);if(Math.random()<.1&&!c.job){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else out.push('📱 '+P(LIFE).replace('%s',c.n))}
+ while(S.book.length<3)S.book.push(person(R(1,6)));
+ if(!S.crew.length&&S.cash<400){S.cash+=400;out.push('Your mom slid $400 under the door. She does not want to know.')}
+ S.fuzz=Math.min(100,S.fuzz);S.over=S.fuzz>=100;out.slice().reverse().forEach(say);save();render();
+ if(S.over)return paper();
+ show(`<h3>THE REPORT</h3><p><b>${esc(j[0])}</b></p>${j[1]<3?`<div style="text-align:center">${radar(have,j[4],0,1)}<div class="pct" style="font-size:38px;color:${won?'#2f7d4c':'#8f1d16'}">🎯 ${Math.round(r.o)}% · ${won?'SUCCESS':'FAILED'}</div><p style="font-size:12px"><span style="color:#c07f10">■</span> what you sent &nbsp; □ what the job needed &nbsp; <span style="color:#2f9d5c">■</span> overlap</p><p style="font-size:13px">${ST.map((n,i)=>`${n}: ${+have[i].toFixed(1)} / ${j[4][i]} ${have[i]>=j[4][i]?'✅':'❌'}`).join('<br>')}</p></div>`:''}${out.map(m=>`<p>${esc(m)}</p>`).join('')}<div class="row"><button id="x">Back to the board</button></div>`)}
+function paper(){show(`<div style="text-align:center"><small>THE DAILY SNITCH · FINAL EDITION</small><h3 style="font-size:46px">MASTERMIND CAUGHT</h3><p>after ${S.done} successful crimes, $${Math.round(S.earned).toLocaleString()} stolen and ${S.dead} funerals.</p><p><i>"He seemed normal," said a man named Soup.</i></p><div class="row"><button id="again">New empire</button></div></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.board').forEach(x=>x.classList.toggle('on',x.id=='p-'+d.t));return}
+ if(b.id=='again'){fresh();hide();save();render();return}
+ if(S.over)return paper();
+ if(d.plan)return plan(+d.plan);
+ if(d.open)return resolve(d.open);
+ if(b.id=='x')return hide();
+ if(b.id=='go'){const j=JOBS[open_.j],n=Date.now();open_.keys=open_.keys.filter(k=>S.crew.some(c=>c.k==k&&!c.job&&!c.jail));if(!open_.keys.length)return draw();
+  S.runs.push({id:Math.random().toString(36).slice(2),j:open_.j,keys:open_.keys,a:n,z:n+j[2]*1000,o:odds(open_.keys,j),have:team(open_.keys).have,cut:open_.cut,dem:open_.dem});S.crew.forEach(c=>{if(open_.keys.includes(c.k))c.job=1});say('📱 Crew dispatched: '+j[0]);hide()}
+ else if(d.check){if(S.cash<250)return alert('You are too broke to be suspicious.');S.cash-=250;S.book.find(c=>c.k==d.check).checked=true}
+ else if(d.hire){if(S.cash<400)return alert('You cannot afford this idiot.');S.cash-=400;const i=S.book.findIndex(c=>c.k==d.hire),c=S.book.splice(i,1)[0];S.crew.push(c);S.book.push(person(R(1,6)));say('🤝 '+c.n+' has joined. God help us.')}
+ else if(d.pass){S.book.splice(S.book.findIndex(c=>c.k==d.pass),1);S.book.push(person(R(1,6)))}
+ else if(b.id=='bribe'){if(S.cash<1500)return alert('The fuzz does not take IOUs.');S.cash-=1500;S.fuzz=Math.max(0,S.fuzz-25);say('💰 You made a generous donation to the Policeman\'s Jet Ski Fund.')}
+ else if(b.id=='low'){if(S.cash<400)return alert('Laying low costs $400 in Hot Pockets.');S.cash-=400;S.fuzz=Math.max(0,S.fuzz-6);say('🛋️ You did nothing suspicious for one afternoon.')}
+ else if(b.id=='link'){show(`<h3>YOUR BURNER</h3><p>Open this link on your phone and it loads this same empire. It is your key, so don't share it.</p><input readonly style="width:100%;padding:8px" value="${location.origin+location.pathname}#${id}"><p><small>Play on one device at a time. Refresh when you switch.</small></p><div class="row"><button id="x">Got it</button></div>`);return}
+ else return;
+ save();render()});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k&&open_){open_.keys=open_.keys.includes(k)?open_.keys.filter(x=>x!=k):open_.keys.concat(k);draw()}});
+document.addEventListener('input',e=>{if(e.target.id=='cut'){open_.cut=+e.target.value;$('cv').textContent=open_.cut+'%';$('kv').textContent=100-open_.cut+'%'}});
+(async()=>{let loc=null,rem=null;try{loc=JSON.parse(localStorage_get('wb_save_'+id)||localStorage_get('wb_save'))}catch(e){}
+ try{rem=await Promise.race([rpc('warboard_load',{p_id:id}),new Promise((_,n)=>setTimeout(n,4000))])}catch(e){}
+ S=rem||loc;if(!S||!S.crew)fresh();save();render();if(S.over)paper();
+ const ready=new Set();
+ setInterval(()=>{const n=Date.now();let dirty=false;S.crew.forEach(c=>{if(c.jail&&c.jail<n){c.jail=0;say('🔓 '+c.n+' is out of jail and has a neck tattoo now.');dirty=true}});
+  S.runs.forEach(r=>{if(r.z<=n&&!ready.has(r.id)){ready.add(r.id);dirty=true}const el=document.querySelector(`[data-run="${r.id}"]`),l=document.querySelector(`[data-left="${r.id}"]`);if(el)el.style.width=Math.min(100,(n-r.a)/(r.z-r.a)*100)+'%';if(l)l.textContent=Math.max(0,Math.ceil((r.z-n)/1000))+'s left'});
+  if(dirty){save();render()}},500);
+})();
+</script></body></html>
