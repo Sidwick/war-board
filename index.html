@@ -39,11 +39,21 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 @media(max-width:760px){.grid{display:block;padding:0 8px 80px}.board{display:none}.board.on{display:block}
  .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;background:#000}.tabs button{flex:1;padding:16px 4px;box-shadow:none;background:#111}.tabs button.on{background:#8f1d16}
  h1{font-size:28px}.log{max-height:none}}
+#burger{display:none}
+@media(max-width:760px){
+ header{padding:8px;gap:6px;position:relative}
+ h1,#rank{display:none}
+ header .stat{font-size:12px;padding:5px 6px}.fz{width:88px;height:6px;margin-top:3px}
+ #burger{display:block;margin-left:auto;font-size:22px;padding:6px 12px;background:#3a2e1f;order:2}
+ header>button:not(#burger){display:none;order:3;width:100%}
+ header.open{flex-wrap:wrap}header.open>button:not(#burger){display:block}
+}
 </style></head><body>
 <header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
 <div class="stat">CASH <b id="cash"></b></div>
 <div class="stat">THE FUZZ <b id="fuzzT"></b><div class="fz"><i id="fuzz"></i></div></div>
 <div class="stat" id="rank"></div>
+<button id="burger" aria-label="Menu">☰</button>
 <button class="alt" id="bribe">Donate to the fuzz ($1,500)</button>
 <button class="alt" id="low">Lay low ($400)</button>
 <button class="alt" id="link">Play on my phone</button>
@@ -148,6 +158,7 @@ function resolve(rid){const ix=S.runs.findIndex(r=>r.id==rid);if(ix<0)return;con
  show(`<h3>THE REPORT</h3><p><b>${esc(j[0])}</b></p>${j[1]<3?`<div style="text-align:center">${radar(have,j[4],0,1)}<div class="pct" style="font-size:38px;color:${won?'#2f7d4c':'#8f1d16'}">🎯 ${Math.round(r.o)}% · ${won?'SUCCESS':'FAILED'}</div><p style="font-size:12px"><span style="color:#c07f10">■</span> what you sent &nbsp; □ what the job needed &nbsp; <span style="color:#2f9d5c">■</span> overlap</p><p style="font-size:13px">${ST.map((n,i)=>`${n}: ${+have[i].toFixed(1)} / ${j[4][i]} ${have[i]>=j[4][i]?'✅':'❌'}`).join('<br>')}</p></div>`:''}${out.map(m=>`<p>${esc(m)}</p>`).join('')}<div class="row"><button id="x">Back to the board</button></div>`)}
 function paper(){show(`<div style="text-align:center"><small>THE DAILY SNITCH · FINAL EDITION</small><h3 style="font-size:46px">MASTERMIND CAUGHT</h3><p>after ${S.done} successful crimes, $${Math.round(S.earned).toLocaleString()} stolen and ${S.dead} funerals.</p><p><i>"He seemed normal," said a man named Soup.</i></p><div class="row"><button id="again">New empire</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ const hd=document.querySelector('header');if(b.id=='burger'){hd.classList.toggle('open');return}hd.classList.remove('open');
  if(d.t){document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.board').forEach(x=>x.classList.toggle('on',x.id=='p-'+d.t));return}
  if(b.id=='again'){fresh();hide();save();render();return}
  if(S.over)return paper();
