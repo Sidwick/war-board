@@ -36,8 +36,8 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .tabs{display:none}
 @media(max-width:1150px){.grid{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.grid{display:block;padding:0 8px 80px}.board{display:none}.board.on{display:block}
- .tabs{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;background:#000}.tabs button{flex:1;padding:16px 4px;box-shadow:none;background:#111}.tabs button.on{background:#8f1d16}
+@media(max-width:760px){.grid{display:block;padding:0 8px 24px}.board{display:none}.board.on{display:block}
+ .tabs{display:flex;position:sticky;top:0;margin-bottom:8px;z-index:5;background:#000}.tabs button{flex:1;padding:16px 4px;box-shadow:none;background:#111}.tabs button.on{background:#8f1d16}
  h1{font-size:28px}.log{max-height:none}}
 #burger{display:none}
 @media(max-width:760px){
@@ -74,12 +74,12 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 <button class="alt" id="low">Lay low ($400)</button>
 <button class="alt" id="link">Play on my phone</button>
 </header>
+<nav class="tabs"><button data-t="phone">NEWS</button><button data-t="jobs" class="on">SCORES</button><button data-t="crew">CREW</button></nav>
 <div class="grid">
 <section class="board" id="p-crew"><h2>THE IDIOTS</h2><div class="cards" id="crew"></div><h2 style="margin-top:22px">LITTLE BLACK BOOK</h2><div class="cards" id="book"></div></section>
 <section class="board on" id="p-jobs"><h2>THE SCORES</h2><div class="cards" id="jobs"></div></section>
-<section class="board" id="p-phone"><h2>THE BURNER</h2><div class="log" id="log"></div></section>
+<section class="board" id="p-phone"><h2>THE NEWS</h2><div class="log" id="log"></div></section>
 </div>
-<nav class="tabs"><button data-t="phone">BURNER</button><button data-t="jobs" class="on">SCORES</button><button data-t="crew">CREW</button></nav>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
