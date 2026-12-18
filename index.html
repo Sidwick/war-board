@@ -124,7 +124,7 @@ header,.tabs{flex:none}
 .guy.rest{border-color:#d9a520}
 </style></head><body>
 <div id="gate"></div>
-<header><h1>WAR BOARD<small>plan big. hire idiots.</small></h1>
+<header><h1>WAR BOARD<small>plan big. build a crew.</small></h1>
 <div class="stat">CASH <b id="cash"></b></div>
 <div class="stat">THE FUZZ <b id="fuzzT"></b><div class="fz"><i id="fuzz"></i></div></div>
 <div class="stat" id="rank"></div>
@@ -138,7 +138,7 @@ header,.tabs{flex:none}
 <nav class="tabs"><button data-t="jobs" class="on">MY CREW</button><button data-t="crew">HIRE</button><button data-t="phone">WHAT HAPPENED</button></nav>
 <div class="grid">
 <section class="board on" id="p-jobs"><h2>CRIMES</h2><div class="cards" id="jobs"></div><div id="teamH"><span id="teamT"></span><select id="sort"><option value="free">Free first</option><option value="0">Speed</option><option value="1">Stealth</option><option value="2">Boom</option><option value="3">Brains</option><option value="4">Charm</option></select></div><div id="crew"></div></section>
-<section class="board" id="p-crew"><h2>HIRE AN IDIOT</h2><div class="cards" id="book"></div></section>
+<section class="board" id="p-crew"><h2>HIRE SOMEONE</h2><div class="cards" id="book"></div></section>
 <section class="board" id="p-phone"><h2>WHAT HAPPENED</h2><div class="log" id="log"></div></section>
 </div>
 <div id="modal"><div class="paper" id="paper"></div></div>
@@ -178,7 +178,7 @@ function person(skill){const used=(S?S.crew.concat(S.book):[]).map(c=>c.n);let f
  h:[R(0,4),R(0,4)],x:0,l:1,f:R(1,1e6),mole:Math.random()<.18,fake:Math.random()<.15,checked:false,job:null,jail:0}}
 function fresh(){S=null;const s={cash:1500,fuzz:10,crew:[],book:[],runs:[],log:[],done:0,earned:0,dead:0,over:false,t:Date.now()};S=s;
  for(let i=0;i<4;i++){const p=person(1);p.mole=p.fake=false;p.h=[];s.crew.push(p)}
- for(let i=0;i<3;i++)s.book.push(person(3));say('Welcome, boss. Pick a score, pick your idiots, try not to go to prison.')}
+ for(let i=0;i<3;i++)s.book.push(person(3));say('Welcome, boss. Pick a score, pick your crew, try not to go to prison.')}
 function say(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,60)}
 async function rpc(f,b){const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
 let st;function save(){if(switching)return;S.t=Date.now();localStorage_set('wb_save',JSON.stringify(S));clearTimeout(st);st=setTimeout(()=>rpc('warboard_save',{p_id:id,p_state:S}).catch(_=>{}),400)}
@@ -202,10 +202,10 @@ function render(){
  $('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)];
  $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
  const RN=c=>S.runs.find(r=>r.keys.includes(c.k)),srt=$('sort').value,rank=c=>srt=='free'?(c.jail?3:c.job?2:c.rest>Date.now()?1:0):-c.s[srt];
- $('teamT').textContent='MY IDIOTS ('+S.crew.length+')';
+ $('teamT').textContent='MY CREW ('+S.crew.length+')';
  $('crew').innerHTML=S.crew.slice().sort((a,b)=>rank(a)-rank(b)).map(c=>{const r=RN(c);return`<button class="guy ${c.jail?'jail':c.job?'out':c.rest>Date.now()?'rest':''}" data-guy="${c.k}">${face(c,46)}<b>${esc(c.n)}</b><span>${c.jail?'🔒 in jail':r?'Doing: '+esc(JOBS[r.j][0]):c.rest>Date.now()?'😴 resting '+Math.ceil((c.rest-Date.now())/1000)+'s':'😎 free'}</span>${c.pts>0?'<span>⬆️ level up</span>':''}</button>`}).join('')||'<div class="msg">You have nobody. Go to HIRE.</div>';
  {const back=S.runs.find(r=>r.z<=Date.now()),up=S.crew.find(c=>c.pts>0),free=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>Date.now())).length;
- $('prompt').textContent=back?'👉 They\'re back. Tap to see how bad it went.':up?'👉 '+up.n+' leveled up. Tap to pick his skill.':!S.crew.length?'👉 You have no idiots. Tap to hire one.':free?'👉 Pick a crime, then pick which idiots do it.':S.crew.some(c=>c.rest>Date.now())?'😴 Everybody needs a breather. Hang on a few seconds.':S.runs.length?'⏳ Everybody is out working. Wait for them, or hire more.':'⏳ Everybody is in jail. Tap to hire more.';}
+ $('prompt').textContent=back?'👉 They\'re back. Tap to see how bad it went.':up?'👉 '+up.n+' leveled up. Tap to pick his skill.':!S.crew.length?'👉 You have no crew. Tap to hire one.':free?'👉 Pick a crime, then pick who does it.':S.crew.some(c=>c.rest>Date.now())?'😴 Everybody needs a breather. Hang on a few seconds.':S.runs.length?'⏳ Everybody is out working. Wait for them, or hire more.':'⏳ Everybody is in jail. Tap to hire more.';}
  $('book').innerHTML=S.book.map(c=>`<div class="card" style="--r:${2-(c.f%5)}deg">${face(c)}<b>${esc(c.n)}</b><p>${esc(c.b)}</p><p>${ST.map((s,i)=>s+' '+(c.h.includes(i)&&!c.checked?'??':c.s[i])).join('<br>')}</p>${c.checked?`<p><b>${c.mole?'🐀 THIS IS A COP':c.fake?'🤥 LYING ABOUT EVERYTHING':'✅ clean-ish'}</b></p>`:`<button data-check="${c.k}">Background check $250</button>`}<div class="row"><button data-hire="${c.k}">Hire $400</button><button class="alt" data-pass="${c.k}">Nah</button></div></div>`).join('');
  const now=Date.now();
  $('jobs').innerHTML=S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j];return`<div class="card run" style="--r:0deg"><b>${p>=100?'THEY\'RE BACK':'DOING IT RIGHT NOW'}</b><b>${esc(j[0])}</b><div class="crooks ${p>=100?'done':''}">${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>`<span>${face(c,56)}<br>${esc(c.n)}</span>`).join('')}</div><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div>${p>=100?`<div class="row"><button data-open="${r.id}">How'd it go?</button></div>`:`<p data-left="${r.id}"></p>`}</div>`}).join('')+
@@ -260,7 +260,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id=='go'){const j=JOBS[open_.j],n=Date.now();open_.keys=open_.keys.filter(k=>S.crew.some(c=>c.k==k&&!c.job&&!c.jail&&!(c.rest>Date.now())));if(!open_.keys.length)return draw();
   S.runs.push({id:Math.random().toString(36).slice(2),j:open_.j,keys:open_.keys,a:n,z:n+j[2]*1000,o:odds(open_.keys,j),have:team(open_.keys).have,cut:open_.cut,dem:open_.dem});S.crew.forEach(c=>{if(open_.keys.includes(c.k))c.job=1});S.offer=(S.offer||[]).filter(i=>i!=open_.j);say('📱 Crew dispatched: '+j[0]);hide();setTimeout(()=>scrollTo(0,0))}
  else if(d.check){if(S.cash<250)return alert('You are too broke to be suspicious.');S.cash-=250;S.book.find(c=>c.k==d.check).checked=true}
- else if(d.hire){if(S.cash<400)return alert('You cannot afford this idiot.');S.cash-=400;const i=S.book.findIndex(c=>c.k==d.hire),c=S.book.splice(i,1)[0];S.crew.push(c);S.book.push(person(R(1,6)));say('🤝 '+c.n+' has joined. God help us.')}
+ else if(d.hire){if(S.cash<400)return alert('You cannot afford this one.');S.cash-=400;const i=S.book.findIndex(c=>c.k==d.hire),c=S.book.splice(i,1)[0];S.crew.push(c);S.book.push(person(R(1,6)));say('🤝 '+c.n+' has joined. God help us.')}
  else if(d.pass){S.book.splice(S.book.findIndex(c=>c.k==d.pass),1);S.book.push(person(R(1,6)))}
  else if(b.id=='bribe'){if(S.cash<1500)return alert('The fuzz does not take IOUs.');S.cash-=1500;S.fuzz=Math.max(0,S.fuzz-25);say('💰 You made a generous donation to the Policeman\'s Jet Ski Fund.')}
  else if(b.id=='low'){if(S.cash<400)return alert('Laying low costs $400 in Hot Pockets.');S.cash-=400;S.fuzz=Math.max(0,S.fuzz-6);say('🛋️ You did nothing suspicious for one afternoon.')}
@@ -295,7 +295,7 @@ function story(first){if(localStorage_get('wb_nostory')||!S||S.over)return;
  else b.push(['WHILE YOU WERE GONE',N(c)+P([' adopted a raccoon and put it on payroll.',' told a bartender the entire plan. The bartender had notes.',' bought a jet ski with "company money." We live in Queens.',' got banned from an Arby\'s by name.',' practiced his alibi on his mother. She called the police.']),c]);
  const o=offer().filter(i=>JOBS[i][1]<3),j=o.length?JOBS[P(o)]:null;
  if(j)b.push(["WHAT'S NEXT",'Word on the street: "'+esc(j[0])+'." $'+j[3].toLocaleString()+'. '+esc(j[5]),d||c]);
- b.push(['PLAN AHEAD',S.fuzz>=60?'There is a van outside that says FLOWERS. It has four antennas. Cool it down or we all go to prison.':S.fuzz>=30?'A detective just liked your cousin\'s photo from 2011. Be careful who you send.':S.cash<800?'We are broke. One good job fixes this. One bad job ends it.':P(['Nobody is looking at us yet. That is when you go big.','One of the guys in the HIRE book owns handcuffs. Check people before you hire them.','Send the right idiot and he is a genius. Send the wrong one and he is evidence.']),null]);
+ b.push(['PLAN AHEAD',S.fuzz>=60?'There is a van outside that says FLOWERS. It has four antennas. Cool it down or we all go to prison.':S.fuzz>=30?'A detective just liked your cousin\'s photo from 2011. Be careful who you send.':S.cash<800?'We are broke. One good job fixes this. One bad job ends it.':P(['Nobody is looking at us yet. That is when you go big.','One of the guys in the HIRE book owns handcuffs. Check people before you hire them.','Send the right person and they shine. Send the wrong one and he is evidence.']),null]);
  let k=0;const step=()=>{const [t,x,p]=b[k],last=k==b.length-1;
   G.innerHTML=`<div class="in"><small>${t}</small>${p?`<div class="who">${face(p,150)}</div>`:''}<q class="s">${x}</q><button id="g-go">${first&&!k?'Fuck them':last?"Let's go":'Then what?'}</button>${first&&!k?'<button id="g-in" class="alt">I already have a crew</button>':''}</div>`;G.style.display='block';
   $('g-go').onclick=()=>{if(++k<b.length)step();else wbGateOff()};if(first&&!k)$('g-in').onclick=()=>login(false)};
