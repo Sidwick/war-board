@@ -127,7 +127,7 @@ header,.tabs{flex:none}
 <div id="gate"></div>
 <header><h1>WAR BOARD<small>plan big. build a crew.</small></h1>
 <div class="stat">CASH <b id="cash"></b></div>
-<div class="stat">THE FUZZ <b id="fuzzT"></b><div class="fz"><i id="fuzz"></i></div></div>
+<div class="stat">THE FUZZ <b id="fuzzT"></b> · 👍 <b id="repT"></b><div class="fz"><i id="fuzz"></i></div></div>
 <div class="stat" id="rank"></div>
 <button id="acct" class="alt"></button>
 <button id="burger" aria-label="Menu">☰</button>
@@ -200,7 +200,7 @@ function team(keys){const t=S.crew.filter(c=>keys.includes(c.k));return{t,have:S
 function odds(keys,j){if(!keys.length)return 0;if(j[1]==3)return 0;const{t,have}=team(keys);let g=0,n=0;j[4].forEach((v,i)=>{g+=Math.min(v,have[i])*v;n+=v*v});return Math.max(5,Math.min(95,Math.round(Math.pow(g/n,1.6)*95)))}
 function render(){
  $('cash').textContent='$'+Math.round(S.cash).toLocaleString();$('fuzz').style.width=S.fuzz+'%';
- $('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)];
+ $('repT').textContent=(r=>r<=-10?'hated':r<0?'shady':r<10?'unknown':r<25?'liked':'loved')(S.rep||0);$('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)];
  $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
  const RN=c=>S.runs.find(r=>r.keys.includes(c.k)),srt=$('sort').value,rank=c=>srt=='free'?(c.jail?3:c.job?2:c.rest>Date.now()?1:0):-c.s[srt];
  $('teamT').textContent='MY CREW ('+S.crew.length+')';
@@ -235,15 +235,44 @@ function resolve(rid){const ix=S.runs.findIndex(r=>r.id==rid);if(ix<0)return;con
    t.forEach(c=>{out.push('💵 '+c.n+' got paid $'+Math.round(gross*r.cut/100/t.length).toLocaleString()+'.');if(Math.random()<.3)out.push('🧪 '+c.n+' '+P(['immediately spent it on meth.','smoked meth and reorganized a Waffle House.','did some meth and is now building a deck. Not his deck.','smoked meth and has a lot of thoughts about pigeons.']));c.x+=(j[1]+1)*(t.length==1?70:40);while(c.x>=100){c.x-=100;c.l++;c.pts=(c.pts||0)+1;out.push('⬆️ '+c.n+' is level '+c.l+'. Worse to be around.')}})}
   else{const owe=Math.round(j[3]*.08)+100*t.length;S.cash-=owe;S.fuzz+=10+j[1]*9;out.push('❌ '+j[0]+': catastrophic. You still owe the crew $'+owe.toLocaleString()+'.');
    if(t.length)out.push('🚔 '+P(t).n+' '+P(['told the police everything, including things that did not happen.','drew the police a map to your house. It is a good map.','snitched in under four seconds. They had not asked a question yet.','told the police it was you and spelled your name right.']));
-   t.forEach(c=>{const d=Math.random();if(d<.12){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else if(d<.4){c.jail=Date.now()+90000;out.push('🔒 '+c.n+' is in jail for a bit. He says the food is better.')}})}
+   t.forEach(c=>{const d=Math.random();if(d<.12){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else if(d<.4){c.jail=Date.now()+90000;(S.cards=S.cards||[]).push({bust:c.k,who:c.n});out.push('🔒 '+c.n+' is in jail for a bit. He says the food is better.')}})}
   if(r.cut<r.dem-12&&Math.random()<.5){S.fuzz+=15;out.push('🐀 Somebody on that job felt underpaid and had a long phone call with a man named Special Agent Doug.')}
   if(S.cash<0){S.cash=0;S.fuzz+=20;out.push('💸 You missed payroll. The crew is "just talking" to the feds.')}}
  if(S.crew.length&&Math.random()<.45){const c=P(S.crew);if(Math.random()<.1&&!c.job){S.crew.splice(S.crew.indexOf(c),1);S.dead++;out.push('⚰️ '+P(DEATH).replace('%s',c.n))}else out.push('📱 '+P(LIFE).replace('%s',c.n))}
  while(S.book.length<3)S.book.push(person(R(1,6)));
  if(!S.crew.length&&S.cash<400){S.cash+=400;out.push('Your mom slid $400 under the door. She does not want to know.')}
- S.fuzz=Math.min(100,S.fuzz);S.over=S.fuzz>=100;out.slice().reverse().forEach(say);save();render();
+ S.fuzz=Math.max(0,S.fuzz+((S.rep||0)>=10?-4:(S.rep||0)<=-10?4:0));if(!S.over&&Math.random()<.5)queueCard();S.fuzz=Math.min(100,S.fuzz);S.over=S.fuzz>=100;out.slice().reverse().forEach(say);save();render();
  if(S.over)return paper();
  show(`<h3>THE REPORT</h3><p><b>${esc(j[0])}</b></p>${j[1]<3?`<div style="text-align:center">${radar(have,j[4],0,1)}<div class="pct" style="font-size:38px;color:${won?'#2f7d4c':'#8f1d16'}">🎯 ${Math.round(r.o)}% · ${won?'SUCCESS':'FAILED'}</div><p style="font-size:12px"><span style="color:#c07f10">■</span> what you sent &nbsp; □ what the job needed &nbsp; <span style="color:#2f9d5c">■</span> overlap</p><p style="font-size:13px">${ST.map((n,i)=>`${n}: ${+have[i].toFixed(1)} / ${j[4][i]} ${have[i]>=j[4][i]?'✅':'❌'}`).join('<br>')}</p></div>`:''}<div id="ups">${ups()}</div>${out.map(m=>`<p>${esc(m)}</p>`).join('')}<div class="row"><button id="x">Back to the board</button></div>`,true)}
+
+const D=(k,s,w)=>{S.later=S.later||[];S.later.push({k,at:Date.now()+s*1000,w})},M=(a,b)=>Math.max(-50,Math.min(50,a+b));
+const LATER={
+ pick:w=>{S.cash=Math.max(0,S.cash-20);return '👛 Somebody bumped into '+w+' and lifted $20. The cat is fine, at least.'},
+ snitch:w=>{S.fuzz=Math.min(100,S.fuzz+15);return '📞 Somebody you brushed off told the cops about your last job. Fuzz +15.'},
+ tip:w=>{S.cash+=60;return '🎁 A neighbor you were nice to slipped you $60 and a tip about a job.'},
+ repay:w=>{if(Math.random()<.5){S.cash+=140;return '💵 '+w+' paid the loan back with interest. He bought you a hat too.'}return '🦗 '+w+' will not return your calls. The jet ski is gone.'},
+ quit:w=>{const i=S.crew.findIndex(c=>c.n==w&&!c.job);if(i<0)return '📱 '+w+' sulked all day, then got over it.';S.crew.splice(i,1);return '🚪 '+w+' quit. He said you never listen. He took the good pen.'},
+ lord:w=>{S.cash=Math.max(0,S.cash-100);return '🕴️ The new crime lord sent a "tax" collector. $100. He was polite about it.'},
+ revenge:w=>{S.cash=Math.max(0,S.cash-80);S.fuzz=Math.min(100,S.fuzz+5);return '🔥 '+w+'\'s cousin keyed your van and told a cop where you park. $80 and Fuzz +5.'},
+ mayor:w=>{S.cash=Math.max(0,S.cash-200);return '🏛️ The mayor\'s office sent an invoice for "ceremonial pens." $200.'}};
+const CH=[
+ {t:'%s spots an open register next to the job. Grab it too?',a:'Grab it',af:c=>{S.cash+=20;S.fuzz=Math.min(100,S.fuzz+6);S.rep=M(S.rep,-2);return '💰 +$20. A cashier remembers the face. Fuzz +6.'},b:'Skip it',bf:c=>{S.cash=Math.max(0,S.cash-10);S.rep=M(S.rep,1);return '🍕 Crew sulks. You buy them $10 of pizza. Standing +1.'}},
+ {t:'Somebody\'s cat just got hit by a bike. %s wants to stop and help. Help?',a:'Stop and help',af:c=>{S.cash=Math.max(0,S.cash-10);S.rep=M(S.rep,4);D('pick',45,c.who);return '😺 The cat lives. You paid $10 for the vet bus fare. Standing +4. Keep an eye on your pockets.'},b:'Keep walking',bf:c=>{S.rep=M(S.rep,-1);D('snitch',70,c.who);return '🚶 You kept your time and your cash. The cat\'s owner got a good look at you.'}},
+ {t:'%s found a wallet with $80 in it. Keep it or return it?',a:'Keep it',af:c=>{S.cash+=80;S.rep=M(S.rep,-3);D('snitch',80,c.who);return '💸 +$80. The owner puts up flyers with your crew\'s description.'},b:'Return it',bf:c=>{S.rep=M(S.rep,3);D('tip',60,c.who);return '😇 Standing +3. The owner says he owes you one.'}},
+ {t:'A kid is running a lemonade stand and %s is thirsty. Buy one or take the cash box?',a:'Buy one',af:c=>{S.cash=Math.max(0,S.cash-5);S.rep=M(S.rep,2);D('tip',90,c.who);return '🍋 -$5, Standing +2. Surprisingly good lemonade.'},b:'Take the cash box',bf:c=>{S.cash+=15;S.rep=M(S.rep,-4);S.fuzz=Math.min(100,S.fuzz+5);return '😈 +$15. The kid has a very loud mom. Fuzz +5.'}},
+ {t:'The church wants somebody to host a benefit bake sale. Host it?',a:'Host it',af:c=>{S.cash=Math.max(0,S.cash-100);S.rep=M(S.rep,8);D('tip',100,c.who);return '🧁 -$100 in sheet cake. Standing +8. People love you.'},b:'Decline',bf:c=>{S.fuzz=Math.min(100,S.fuzz+3);S.rep=M(S.rep,-1);return '🙅 You keep your $100. Somebody mentions you were "too busy." Fuzz +3.'}},
+ {t:'A new crime lord just moved into the area. Send a gift basket?',a:'Send the basket',af:c=>{S.cash=Math.max(0,S.cash-150);S.fuzz=Math.max(0,S.fuzz-5);return '🧺 -$150. He liked the little cheeses. Fuzz -5.'},b:'Ignore him',bf:c=>{D('lord',60,c.who);return '😬 He notices. Expect a visit.'}},
+ {t:'%s adopted a stray dog and wants it on the crew. Keep the dog?',a:'Keep the dog',af:c=>{S.cash=Math.max(0,S.cash-20);S.rep=M(S.rep,2);return '🐶 -$20 in kibble. The dog has terrible stealth but everyone feels better. Standing +2.'},b:'Shelter',bf:c=>{S.rep=M(S.rep,1);D('quit',80,c.who);return '🏠 Dog to the shelter. %s is quietly furious.'.replace('%s',c.who)}},
+ {t:'A cop at the diner recognizes %s. Buy him a coffee?',a:'Buy the coffee',af:c=>{S.cash=Math.max(0,S.cash-15);S.fuzz=Math.max(0,S.fuzz-4);return '☕ -$15, Fuzz -4. He tipped his hat and wrote it down.'},b:'Leave fast',bf:c=>{S.fuzz=Math.min(100,S.fuzz+4);return '🏃 You left. He noticed. Fuzz +4.'}},
+ {t:'%s\'s landlord wants rent today or he starts asking questions. Pay him?',a:'Pay $60',af:c=>{S.cash=Math.max(0,S.cash-60);S.rep=M(S.rep,1);return '🏠 -$60. The landlord says you are "a good one."'},b:'Hide',bf:c=>{D('snitch',60,c.who);return '🙈 Saved $60. The landlord has a phone and opinions.'}},
+ {t:'%s wants a $100 loan for "a jet ski, long story." Lend it?',a:'Lend $100',af:c=>{S.cash=Math.max(0,S.cash-100);S.rep=M(S.rep,1);D('repay',70,c.who);return '🤝 -$100. Maybe it comes back.'},b:'Refuse',bf:c=>{D('quit',90,c.who);return '😒 You kept your $100. %s is making a face.'.replace('%s',c.who)}},
+ {t:'People are asking you to run for mayor. Run?',ok:()=>(S.rep||0)>=25&&!S.mayor,a:'Run for mayor',af:c=>{S.cash=Math.max(0,S.cash-500);S.mayor=1;S.fuzz=Math.max(0,S.fuzz-25);S.rep=M(S.rep,5);D('mayor',90,c.who);return '🏛️ You won. The cops work for you now. Fuzz -25, -$500 for signs, and an invoice is coming.'},b:'Stay in the shadows',bf:c=>{S.rep=M(S.rep,-2);return '🕶️ Boring. Standing -2.'}}];
+const BUST={t:'%s got busted. The cops offer a deal. Turn him in, or defend him?',a:'Turn him in',af:c=>{const i=S.crew.findIndex(x=>x.k==c.k);if(i>=0)S.crew.splice(i,1);S.fuzz=Math.max(0,S.fuzz-12);S.rep=M(S.rep,-5);D('revenge',60,c.who);return '👮 You gave him up. Fuzz -12, Standing -5. His cousin is not happy.'},b:'Defend him',bf:c=>{const g=S.crew.find(x=>x.k==c.k);if(S.cash>=300)S.cash-=300;else{S.cash=0;S.fuzz=Math.min(100,S.fuzz+10)}if(g)g.jail=0;S.rep=M(S.rep,4);return '⚖️ A lawyer in a very shiny suit got '+c.who+' out. -$300, Standing +4. He owes you loyalty.'}};
+function queueCard(){S.cards=S.cards||[];if(S.cards.length>=3||!S.crew.length)return;const ok=CH.map((e,i)=>i).filter(i=>(!CH[i].ok||CH[i].ok())&&!S.cards.some(c=>c.id===i));if(ok.length)S.cards.push({id:P(ok),who:P(S.crew).n})}
+function showCard(){const c=S.cards[0];if(!c)return;
+ if(c.later){S.cards.shift();const t=LATER[c.later](c.who||'Somebody');S.cash=Math.max(0,S.cash);say(t);save();render();show(`<small>NOTICE</small><p>${esc(t)}</p><div class="row"><button id="x">OK</button></div>`,true);return}
+ let e=CH[c.id];if(c.bust){const g=S.crew.find(x=>x.k==c.bust);if(!g||!(g.jail>Date.now())){S.cards.shift();save();return}e=BUST;c.k=c.bust}
+ show(`<small>NOTICE</small><p>${esc(e.t.replace('%s',c.who))}</p><div class="row"><button data-ch="0">${e.a}</button><button class="alt" data-ch="1">${e.b}</button></div>`)}
 function ups(){return S.crew.filter(c=>c.pts>0).map(c=>`<div class="up"><b>${esc(c.n)} leveled up. What does he get better at?</b><br>${ST.map((n,i)=>c.s[i]<10?`<button data-up="${c.k}" data-i="${i}">${n} ${c.s[i]} → ${c.s[i]+1}</button>`:'').join('')}</div>`).join('')}
 function paper(){show(`<div style="text-align:center"><small>THE DAILY SNITCH · FINAL EDITION</small><h3 style="font-size:46px">MASTERMIND CAUGHT</h3><p>after ${S.done} successful crimes, $${Math.round(S.earned).toLocaleString()} stolen and ${S.dead} funerals.</p><p><i>"He seemed normal," said a man named Soup.</i></p><div class="row"><button id="again">New empire</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -255,6 +284,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id=='lvl'){show(`<h3>LEVEL UP</h3><div id="ups">${ups()}</div><div class="row"><button id="x">Back to the board</button></div>`);return}
  if(d.guy){const c=S.crew.find(c=>c.k==d.guy),r=S.runs.find(r=>r.keys.includes(c.k));show(`<div style="text-align:center">${face(c,120)}<h3>${esc(c.n)}</h3>${radar(c.s,null,0)}<p>${ST.map((n,i)=>n+' '+c.s[i]).join(' · ')}</p><p>Lv ${c.l} · ${esc(c.b)}</p><p>${c.jail?'🔒 In jail':r?'🏃 Doing: '+esc(JOBS[r.j][0]):'😎 Free'}</p>${c.pts>0?'<button id="lvl">⬆️ Level up</button>':''}</div><div class="row"><button id="x">Back</button></div>`);return}
  if(b.id=='prompt'){const back=S.runs.find(r=>r.z<=Date.now());if(back)return resolve(back.id);if(S.crew.some(c=>c.pts>0)){show(`<h3>LEVEL UP</h3><div id="ups">${ups()}</div><div class="row"><button id="x">Back</button></div>`);return}if(!S.crew.some(c=>!c.job&&!c.jail&&!(c.rest>Date.now()))&&!S.runs.length&&!S.crew.some(c=>c.rest>Date.now())||!S.crew.length)document.querySelector('[data-t=crew]').click();else document.querySelector('[data-t=jobs]').click();return}
+ if(d.ch!==undefined){const c=S.cards.shift();if(!c)return hide();const e=c.bust?BUST:CH[c.id],r=(d.ch==0?e.af:e.bf)(c);S.cash=Math.max(0,S.cash);say(r);save();render();show(`<small>OUTCOME</small><p>${esc(r)}</p><div class="row"><button id="x">OK</button></div>`,true);return}
  if(d.plan)return plan(+d.plan);
  if(d.open)return resolve(d.open);
  if(b.id=='x')return hide();
@@ -306,10 +336,11 @@ let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)
  try{rem=await Promise.race([rpc('warboard_load',{p_id:id}),new Promise((_,n)=>setTimeout(n,4000))])}catch(e){}
  S=rem||loc;if(!S||!S.crew)fresh();save();render();if(S.over)paper();else story(!localStorage_get('wb_seen'));
  const ready=new Set();
- setInterval(()=>{const n=Date.now();let dirty=false;S.crew.forEach(c=>{if(c.rest){if(c.rest<n)c.rest=0;dirty=true}if(c.jail&&c.jail<n){c.jail=0;say('🔓 '+c.n+' is out of jail and has a neck tattoo now.');dirty=true}});
+ setInterval(()=>{const n=Date.now();let dirty=false;S.later=S.later||[];S.cards=S.cards||[];if(S.rep==null)S.rep=0;S.later=S.later.filter(l=>{if(l.at<=n){S.cards.push({later:l.k,who:l.w});return false}return true});S.crew.forEach(c=>{if(c.rest){if(c.rest<n)c.rest=0;dirty=true}if(c.jail&&c.jail<n){c.jail=0;say('🔓 '+c.n+' is out of jail and has a neck tattoo now.');dirty=true}});
   S.runs.forEach(r=>{if(r.z<=n&&!ready.has(r.id)){ready.add(r.id);dirty=true}const el=document.querySelector(`[data-run="${r.id}"]`),l=document.querySelector(`[data-left="${r.id}"]`);if(el)el.style.width=Math.min(100,(n-r.a)/(r.z-r.a)*100)+'%';if(l)l.textContent=Math.max(0,Math.ceil((r.z-n)/1000))+'s left'});
   document.querySelectorAll('[data-who]').forEach(e=>{e.textContent=e.dataset.who<=n?'✅ back':Math.ceil((e.dataset.who-n)/1000)+'s'});
   if(!S.over&&$('modal').style.display!='grid'&&G.style.display!='block'){const f=S.runs.find(r=>r.z<=n);if(f){resolve(f.id);dirty=false}}
+  if(!S.over&&S.cards.length&&$('modal').style.display!='grid'&&G.style.display!='block'){showCard();dirty=false}
   if(dirty){save();render()}},500);
 })();
 </script></body></html>
