@@ -180,7 +180,7 @@ body{padding-bottom:0!important}
 <section class="scr" id="p-stash"><div class="sh"><span id="stT"></span></div><div id="st" class="tg"></div></section>
 <section class="scr" id="p-crew"><div class="sh">HIRE SOMEONE</div><div class="cards" id="book"></div></section>
 <section class="scr" id="p-phone"><div class="sh">WHAT HAPPENED</div><div class="log" id="log"></div></section>
-</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 9</div></nav></div>
+</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 10</div></nav></div>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
@@ -230,10 +230,10 @@ function face(c,w=86){let z=c.f;const r=n=>{z=(z*16807)%2147483647;return z%n};
  return `<svg width="${w}" height="${w}" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${[20,40,60,80].map(y=>`<path d="M0 ${y}H100" stroke="#0002"/>`).join('')}${hs==1?H:''}<path d="M10 100Q50 70 90 100" fill="#222"/><ellipse cx="50" cy="52" rx="29" ry="36" fill="${skin}"/>${hs!=1?H:''}<circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/>${M}${A}</svg>`}
 function radar(have,need,c,ov){const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[100+Math.cos(a)*v*6.2,92+Math.sin(a)*v*6.2]};
  const poly=vs=>vs.map((v,i)=>pt(i,v).join()).join(' ');
- return `<svg width="${c?140:240}" viewBox="-28 0 256 190"><polygon points="${poly([10,10,10,10,10])}" fill="#221c15"/>${[3.3,6.6].map(k=>`<polygon points="${poly(Array(5).fill(k))}" fill="none" stroke="#6b5a35"/>`).join('')}
+ return `<svg width="${c?140:240}" viewBox="-40 -16 280 214"><polygon points="${poly([10,10,10,10,10])}" fill="#221c15"/>${[3.3,6.6].map(k=>`<polygon points="${poly(Array(5).fill(k))}" fill="none" stroke="#6b5a35"/>`).join('')}
  ${need?`<polygon points="${poly(need)}" fill="#fff2" stroke="#fff" stroke-width="1.5"/>`:''}<polygon points="${poly(have.map(v=>Math.min(10,v)))}" fill="#e8a02a99" stroke="#f0b040" stroke-width="2"/>
  ${ov?`<polygon points="${poly(have.map((v,i)=>Math.min(v,need[i])))}" fill="#3fae6acc" stroke="#7ee2a0" stroke-width="1.5"/>`:''}
- ${ST.map((s,i)=>{const[x,y]=pt(i,12.7);return`<text x="${x}" y="${y+4}" font-size="${c?17:13}" text-anchor="middle" fill="#2b2118">${c?['💨','🥷','💣','🧠','💬'][i]:s}</text>`}).join('')}</svg>`}
+ ${ST.map((s,i)=>{const[x,y]=pt(i,14.2);return`<text x="${x}" y="${y+4}" font-size="${c?16:14}" text-anchor="middle" fill="#2b2118">${s}</text>`}).join('')}</svg>`}
 const wage=c=>5+c.s.reduce((a,b)=>a+b,0)/3|0;
 const ITEMS=[['Rollerblades',0,2,'⛸️'],['Energy drinks',0,1,'🥤'],['Porsche keys',0,2,'🔑'],['Black hoodie',1,1,'🧥'],['Quiet shoes',1,2,'👟'],['Fake mustache',1,1,'🥸'],['Mystery dynamite',2,2,'🧨'],['Crowbar',2,1,'🪓'],['Leaf blower',2,1,'🍃'],['Library card',3,1,'📚'],['Hacked calculator',3,2,'🧮'],['Sunglasses',4,1,'🕶️'],['Fake badge',4,2,'🪪'],['Casserole',4,1,'🍲']],
  iname=k=>ITEMS[k][3]+' '+ITEMS[k][0]+' +'+ITEMS[k][2]+' '+ST[ITEMS[k][1]].toLowerCase(),
@@ -242,9 +242,9 @@ function lootDrop(out){if(Math.random()>=.55)return;const it=R(0,ITEMS.length-1)
 function guyCard(c){const r=S.runs.find(r=>r.keys.includes(c.k)),g=c.g||[];S.loot=S.loot||[];const fz=c.fz||0,room=g.length<2;
  show(`<div class="gp"><div class="gp-top"><div class="gp-face">${face(c,92)}<h3>${esc(c.n)}</h3><small>Lv ${c.l} · ${c.jail?'🔒 jail':r?'🏃 on a job':c.rest>Date.now()?'😴 resting':'😎 free'}</small></div><div class="gp-rad">${radar(c.s.map((v,i)=>v+gb(c,i)),null,1)}</div></div>
  <div class="gp-fz" title="How wanted he is">🚨 WANTED <div class="fz"><i style="width:${fz}%"></i></div></div>
- ${c.pts>0?`<div class="gp-up"><b>⬆️ Level up! Raise one:</b><div>${ST.map((n,i)=>c.s[i]<10?`<button data-up="${c.k}" data-i="${i}">${["Speed","Sneak","Boom","Brain","Charm"][i]}<br>${c.s[i]}→${c.s[i]+1}</button>`:'').join('')}</div></div>`:''}
- <div class="gp-gear"><b>GEAR</b> ${[0,1].map(i=>g[i]!=null?`<button class="slot" data-take="${i}" data-to="${c.k}" title="${iname(g[i])}">${ITEMS[g[i]][3]}<small>+${ITEMS[g[i]][2]} ${ST[ITEMS[g[i]][1]].slice(0,3)}</small></button>`:`<span class="slot empty">·</span>`).join('')}
- ${room&&S.loot.length?'<span class="gp-or">add:</span>'+S.loot.map((k,i)=>`<button class="slot add" data-give="${i}" data-to="${c.k}" title="${iname(k)}">${ITEMS[k][3]}<small>+${ITEMS[k][2]} ${ST[ITEMS[k][1]].slice(0,3)}</small></button>`).join(''):''}</div>
+ ${c.pts>0?`<div class="gp-up"><b>⬆️ Level up! Raise one:</b><div>${ST.map((n,i)=>c.s[i]<10?`<button data-up="${c.k}" data-i="${i}">${n}<br>${c.s[i]}→${c.s[i]+1}</button>`:'').join('')}</div></div>`:''}
+ <div class="gp-gear"><b>GEAR</b> ${[0,1].map(i=>g[i]!=null?`<button class="slot" data-take="${i}" data-to="${c.k}" title="${iname(g[i])}">${ITEMS[g[i]][3]}<small>+${ITEMS[g[i]][2]} ${ST[ITEMS[g[i]][1]]}</small></button>`:`<span class="slot empty">·</span>`).join('')}
+ ${room&&S.loot.length?'<span class="gp-or">add:</span>'+S.loot.map((k,i)=>`<button class="slot add" data-give="${i}" data-to="${c.k}" title="${iname(k)}">${ITEMS[k][3]}<small>+${ITEMS[k][2]} ${ST[ITEMS[k][1]]}</small></button>`).join(''):''}</div>
  <p class="gp-bio">${esc(c.b)}</p></div><div class="row"><button id="x">Back</button></div>`)}
 function team(keys){const t=S.crew.filter(c=>keys.includes(c.k));return{t,have:ST.map((_,i)=>t.length?Math.min(10,Math.max(...t.map(c=>ef(c,i)))+(t.length-1)*.6):0)}}
 function odds(keys,j){if(!keys.length)return 0;if(j[1]==3)return 0;const{t,have}=team(keys);let g=0,n=0;j[4].forEach((v,i)=>{g+=Math.min(v,have[i])*v;n+=v*v});return Math.max(5,Math.min(95,Math.round(g/n*100)))}
@@ -276,7 +276,7 @@ function offer(){const want=Math.min(8,Math.max(4,Math.ceil(S.crew.length*.6)+2)
 let autoT;function show(h,auto){clearTimeout(autoT);$('paper').innerHTML=(auto?'<div id="auto"></div>':'')+h;$('modal').style.display='grid';if(auto)autoT=setTimeout(()=>{if($('modal').style.display=='grid'&&$('auto'))hide()},10000)}
 function hide(){clearTimeout(autoT);$('modal').style.display='none';open_=null}
 function plan(i){open_={j:i,keys:[],cut:30,need:R(20,45)};draw()}
-const SK=['fast','sneaky','boom','smart','smooth'],SCOOP=['Someone is going to have to run. Fast.','There is an alarm system in there.','Locked up tight. Something will need to go boom.','The setup is complicated. Brains help.','Lots of people to talk past.'],
+const SK=ST,SCOOP=['Someone is going to have to run. Fast.','There is an alarm system in there.','Locked up tight. Something will need to go boom.','The setup is complicated. Brains help.','Lots of people to talk past.'],
  hintIx=j=>j[4].map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).filter((x,k)=>k<1||x[0]>=6).slice(0,2).map(x=>x[1]);
 function draw(){const j=JOBS[open_.j],hx=hintIx(JOBS[open_.j]),fit=c=>hx.reduce((a,i)=>a+ef(c,i),0),free=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>Date.now())).sort((a,b)=>fit(b)-fit(a)),{t,have}=team(open_.keys),dem=t.length?Math.min(70,open_.need+t.reduce((a,c)=>a+wage(c),0)/2|0):0;open_.dem=dem;
  show(`<h3>${esc(j[0])}</h3><p>${esc(j[5])}</p><div class="pick">${free.map(c=>`<label class="${open_.keys.includes(c.k)?'on':''}"><input type="checkbox" data-k="${c.k}">${face(c,54)}${esc(c.n)}<small class="tag">${(hx.filter(i=>ef(c,i)>=4).map(i=>SK[i]).join(' · '))||'meh'}</small></label>`).join('')||'Everybody is busy or in prison, boss.'}</div>
