@@ -137,9 +137,9 @@ body{padding-bottom:0!important}
 .tile b{font-size:11px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .cat{font-size:9px;letter-spacing:1px;background:var(--c);color:#fff;padding:1px 5px}
 .tile .df{font-size:13px;color:#8f1d16;letter-spacing:1px}.tile .rw{font-size:11px}
-.tile.run{grid-column:span 2;cursor:default;min-height:0;border-bottom-color:#8f1d16;outline:2px solid #8f1d16}
-.tile.run .faces{display:flex;gap:4px;justify-content:center}.tile.run .faces svg{border-radius:50%;animation:bob .7s infinite alternate}
-.tile.run .bar{width:90%}
+.tile.run{cursor:default;border-bottom-color:#8f1d16;outline:2px solid #8f1d16}
+.tile.run .faces{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}.tile.run .faces svg{width:28px;height:28px}.tile.run .faces svg{border-radius:50%;animation:bob .7s infinite alternate}
+.tile.run .bar{width:90%;margin-top:auto}
 .tile.out{filter:grayscale(.6)}
 #sort{font:12px 'Special Elite',Courier;background:#efe5cc;border:0;padding:5px}
 #ct .guy{position:relative}.guy.lv{border-color:#d9a520;outline:3px solid #d9a520}
@@ -246,8 +246,8 @@ function render(){
  const now=Date.now();
  const JI=[['🍼','PETTY'],['🧺','PETTY'],['🏪','HEIST'],['⛽','HEIST'],['🎱','CON'],['💍','HEIST'],['🛥️','CON'],['🏦','HEIST'],['🦒','WEIRD'],['🐒','LEGEND'],['🎺','BAIT'],['🕵️','BAIT']];
  const fr=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>now)),fitJ=i=>fr.length?Math.max(...fr.map(c=>odds([c.k],JOBS[i]))):0;
- $('jt').innerHTML=S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j],ic=JI[r.j]||['🎯',''];return`<${p>=100?'button data-open="'+r.id+'"':'div'} class="tile run"><span class="ic">${ic[0]}</span><b>${esc(j[0])}</b><div class="faces">${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>face(c,34)).join('')}</div><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div><small data-left="${r.id}">${p>=100?'tap for results':''}</small></${p>=100?'button':'div'}>`}).join('')+
- offer().slice().sort((a,b)=>fitJ(b)-fitJ(a)).map(i=>{const j=JOBS[i],ic=JI[i]||['🎯',''];return`<button class="tile" style="--c:${TIER[j[1]][1]}" data-plan="${i}" data-job="${i}"><span class="ic">${ic[0]}</span><b>${esc(j[0])}</b><span class="cat">${ic[1]}</span><span class="df">${j[1]==3?'☠':'★'.repeat(j[1]+1)+'☆'.repeat(2-j[1])}</span><span class="rw">${j[1]==3?'🪤':'💰'.repeat(j[3]<500?1:j[3]<5000?2:3)}</span></button>`}).join('');
+ $('jt').innerHTML=offer().slice().sort((a,b)=>fitJ(b)-fitJ(a)).map(i=>{const j=JOBS[i],ic=JI[i]||['🎯',''];return`<button class="tile" style="--c:${TIER[j[1]][1]}" data-plan="${i}" data-job="${i}"><span class="ic">${ic[0]}</span><b>${esc(j[0])}</b><span class="cat">${ic[1]}</span><span class="df">${j[1]==3?'☠':'★'.repeat(j[1]+1)+'☆'.repeat(2-j[1])}</span><span class="rw">${j[1]==3?'🪤':'💰'.repeat(j[3]<500?1:j[3]<5000?2:3)}</span></button>`}).join('')+
+ S.runs.map(r=>{const p=Math.min(100,(now-r.a)/(r.z-r.a)*100),j=JOBS[r.j],ic=JI[r.j]||['🎯',''];return`<${p>=100?'button data-open="'+r.id+'"':'div'} class="tile run"><span class="ic">${ic[0]}</span><b>${esc(j[0])}</b><div class="faces">${S.crew.filter(c=>r.keys.includes(c.k)).map(c=>face(c,28)).join('')}</div><div class="bar"><i data-run="${r.id}" style="width:${p}%"></i></div><small data-left="${r.id}">${p>=100?'tap for results':''}</small></${p>=100?'button':'div'}>`}).join('');
  S.loot=S.loot||[];$('stT').textContent='THE GARAGE ('+S.loot.length+'/3)';
  $('st').innerHTML=S.loot.map((k,i)=>`<button class="tile" style="--c:#c9871a" data-item="${i}"><span class="ic">${ITEMS[k][3]}</span><b>${ITEMS[k][0]}</b><span class="df" style="color:#2f7d4c">+${ITEMS[k][2]} ${ST[ITEMS[k][1]].toLowerCase()}</span></button>`).join('')||'<div class="msg">Nothing in the garage. Winning jobs drops loot.</div>';
  $('r-mycrew').classList.toggle('dot',S.crew.some(c=>c.pts>0));$('r-stash').classList.toggle('dot',S.loot.length>0&&S.crew.some(c=>(c.g||[]).length<2));
