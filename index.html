@@ -22,10 +22,10 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 .card b{display:block;font-size:14px;text-align:center}.card p{font-size:11px;margin:5px 0}
 .card svg{display:block;margin:auto}
 .cards#book{grid-template-columns:1fr;gap:16px}
-.rc{display:grid;grid-template-columns:100px 1fr 104px;grid-template-areas:"f m r" "w w w";column-gap:8px;align-items:center;transform:none;padding:12px 8px 8px}
-.rc.flip{grid-template-columns:104px 1fr 100px;grid-template-areas:"r m f" "w w w"}
+.rc{display:grid;grid-template-columns:104px 1fr;grid-template-areas:"f r" "w w";column-gap:8px;align-items:center;transform:none;padding:12px 8px 8px}
+.rc.flip{grid-template-columns:1fr 104px;grid-template-areas:"r f" "w w"}
 .rc-f{grid-area:f;text-align:center}.rc-f svg{display:block;margin:auto}.rc-f b{font-size:13px;margin-top:3px}.rc-f small{font-size:10px;color:#8f1d16;font-weight:bold}
-.rc-m{grid-area:m;text-align:left}.rc-r{grid-area:r}.rc-r svg{width:100%;height:auto}
+.rc-r{grid-area:r;text-align:center}.rc-r svg{width:100%;max-width:200px;height:auto;display:block;margin:auto}.rc-r p{text-align:center}
 .rc-m p{font-size:11px;margin:3px 0}.rc-q{color:#8f1d16}
 .rc-b{grid-area:w;margin-top:6px;display:flex;gap:6px}.rc-b button{flex:1;font-size:12px;padding:6px 4px;white-space:nowrap}
 .card.busy{filter:sepia(.7) brightness(.8)}
@@ -189,7 +189,7 @@ body{padding-bottom:0!important}
 <section class="scr" id="p-stash"><div class="sh"><span id="stT"></span></div><div id="st" class="tg"></div></section>
 <section class="scr" id="p-crew"><div class="sh">HIRE SOMEONE</div><div class="cards" id="book"></div></section>
 <section class="scr" id="p-phone"><div class="sh">WHAT HAPPENED</div><div class="log" id="log"></div></section>
-</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 18</div></nav></div>
+</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 20</div></nav></div>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
@@ -249,12 +249,12 @@ function face(c,w=86){let z=c.f;const r=n=>{z=(z*16807)%2147483647;return z%n};
  const A=['','<rect x="27" y="40" width="46" height="14" rx="6" fill="#111"/>','<path d="M32 66Q50 54 68 66Q50 72 32 66" fill="#111"/>','<rect x="24" y="37" width="52" height="17" rx="8" fill="#000a"/>','<circle cx="63" cy="47" r="11" fill="none" stroke="#c9a227" stroke-width="3"/>'][ac];
  const M=['<path d="M38 70Q50 80 62 70" stroke="#400" stroke-width="3" fill="none"/>','<path d="M38 75Q50 66 62 75" stroke="#400" stroke-width="3" fill="none"/>','<ellipse cx="50" cy="73" rx="8" ry="6" fill="#400"/>'][m];
  return `<svg width="${w}" height="${w}" viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${[20,40,60,80].map(y=>`<path d="M0 ${y}H100" stroke="#0002"/>`).join('')}${hs==1?H:''}<path d="M10 100Q50 70 90 100" fill="#222"/><ellipse cx="50" cy="52" rx="29" ry="36" fill="${skin}"/>${hs!=1?H:''}<circle cx="38" cy="47" r="4"/><circle cx="62" cy="47" r="4"/>${M}${A}</svg>`}
-function radar(have,need,c,ov){const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[100+Math.cos(a)*v*6.2,92+Math.sin(a)*v*6.2]};
+function radar(have,need,c,ov,fs){const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[100+Math.cos(a)*v*6.2,92+Math.sin(a)*v*6.2]};
  const poly=vs=>vs.map((v,i)=>pt(i,v).join()).join(' ');
- return `<svg width="${c?140:240}" viewBox="-40 -16 280 214"><polygon points="${poly([10,10,10,10,10])}" fill="#221c15"/>${[3.3,6.6].map(k=>`<polygon points="${poly(Array(5).fill(k))}" fill="none" stroke="#6b5a35"/>`).join('')}
+ return `<svg width="${c?140:240}" viewBox="${fs?'-36 -4 284 176':'-40 -16 280 214'}"><polygon points="${poly([10,10,10,10,10])}" fill="#221c15"/>${[3.3,6.6].map(k=>`<polygon points="${poly(Array(5).fill(k))}" fill="none" stroke="#6b5a35"/>`).join('')}
  ${need?`<polygon points="${poly(need)}" fill="#fff2" stroke="#fff" stroke-width="1.5"/>`:''}<polygon points="${poly(have.map(v=>Math.min(10,v)))}" fill="#e8a02a99" stroke="#f0b040" stroke-width="2"/>
  ${ov?`<polygon points="${poly(have.map((v,i)=>Math.min(v,need[i])))}" fill="#3fae6acc" stroke="#7ee2a0" stroke-width="1.5"/>`:''}
- ${ST.map((s,i)=>{const[x,y]=pt(i,14.2);return`<text x="${x}" y="${y+4}" font-size="${c?16:14}" text-anchor="middle" fill="#2b2118">${s}</text>`}).join('')}</svg>`}
+ ${ST.map((s,i)=>{const[x,y]=pt(i,fs?(i==1||i==4?10.9:11.2):14.2),an=fs&&(i==1||i==2)?'start':fs&&(i==3||i==4)?'end':'middle',dx=fs?(i==1||i==2?5:i==3||i==4?-5:0):0;return`<text x="${x+dx}" y="${y+4}" font-size="${fs||(c?16:14)}" text-anchor="${an}" fill="#2b2118">${s}</text>`}).join('')}</svg>`}
 const wage=c=>5+c.s.reduce((a,b)=>a+b,0)/3|0;
 const ITEMS=[['Rollerblades',0,2,'⛸️'],['Energy drinks',0,1,'🥤'],['Porsche keys',0,2,'🔑'],['Black hoodie',1,1,'🧥'],['Quiet shoes',1,2,'👟'],['Fake mustache',1,1,'🥸'],['Mystery dynamite',2,2,'🧨'],['Crowbar',2,1,'🪓'],['Leaf blower',2,1,'🍃'],['Library card',3,1,'📚'],['Hacked calculator',3,2,'🧮'],['Sunglasses',4,1,'🕶️'],['Fake badge',4,2,'🪪'],['Casserole',4,1,'🍲']],
  iname=k=>ITEMS[k][3]+' '+ITEMS[k][0]+' +'+ITEMS[k][2]+' '+ST[ITEMS[k][1]].toLowerCase(),
@@ -270,7 +270,7 @@ function guyCard(c){const r=S.runs.find(r=>r.keys.includes(c.k)),g=c.g||[];S.loo
  <p class="gp-bio">${esc(c.b)}</p></div><div class="row"><button id="x">Back</button></div>`)}
 function team(keys){const t=S.crew.filter(c=>keys.includes(c.k));return{t,have:ST.map((_,i)=>t.length?Math.min(10,Math.max(...t.map(c=>ef(c,i)))+(t.length-1)*.6):0)}}
 function odds(keys,j){if(!keys.length)return 0;if(j[1]==3)return 0;const{t,have}=team(keys);let g=0,n=0;j[4].forEach((v,i)=>{g+=Math.min(v,have[i])*v;n+=v*v});return Math.max(5,Math.min(95,Math.round(g/n*100)))}
-function render(){
+function render(){S.crew.forEach(c=>{if(c.pts>0&&c.s.every(v=>v>=10))c.pts=0});
  $('cash').textContent='$'+Math.round(S.cash).toLocaleString();$('fuzz').style.width=S.fuzz+'%';
  $('repT').textContent=(r=>r<=-10?'hated':r<0?'shady':r<10?'unknown':r<25?'liked':'loved')(S.rep||0);$('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)]+' '+Math.round(S.fuzz)+'%';
  $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
@@ -279,7 +279,7 @@ function render(){
  $('ct').innerHTML=S.crew.slice().sort((a,b)=>rank(a)-rank(b)).map(c=>{const r=RN(c);return`<button class="guy ${c.pts>0?'lv ':''}${c.jail?'jail':c.job?'out':c.rest>Date.now()?'rest':''}" data-guy="${c.k}">${face(c,46)}<b>${esc(c.n)}</b>${(c.g||[]).map(k=>ITEMS[k][3]).join("")}<span>${c.jail?'🔒 in jail':r?'Doing: '+esc(JOBS[r.j][0]):c.rest>Date.now()?'😴 resting '+Math.ceil((c.rest-Date.now())/1000)+'s':'😎 free'}</span>${c.pts>0?'<span>⬆️ level up</span>':''}</button>`}).join('')||'<div class="msg">You have nobody. Go to HIRE.</div>';
  {const back=S.runs.find(r=>r.z<=Date.now()),up=S.crew.find(c=>c.pts>0),free=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>Date.now())).length;
  $('prompt').textContent=S.fuzz>=80?'🚨 The fuzz is about to raid you ('+Math.round(S.fuzz)+'%). Lay low, donate, or send bait.':back?'👉 They\'re back. Tap to see how bad it went.':up?'👉 '+up.n+' leveled up. Tap to pick his skill.':S.loot&&S.loot.length&&S.crew.some(c=>(c.g||[]).length<2)?'🎒 New gear in the garage. Tap a crew member to hand it out.':!S.crew.length?'👉 You have no crew. Tap to hire one.':free?'👉 Pick a crime, then pick who does it.':S.crew.some(c=>c.rest>Date.now())?'😴 Everybody needs a breather. Hang on a few seconds.':S.runs.length?'⏳ Everybody is out working. Wait for them, or hire more.':'⏳ Everybody is in jail. Tap to hire more.';}
- $('book').innerHTML=S.book.map((c,n)=>{const hid=c.h.filter((x,i)=>!c.checked&&c.h.indexOf(x)==i),vs=c.s.map((v,i)=>hid.includes(i)?0:v);return`<div class="card rc${n%2?' flip':''}"><div class="rc-f">${face(c,96)}<b>${esc(c.n)}</b><small>${QT[c.q||0][3]}</small></div><div class="rc-m"><p>${esc(c.b)}</p>${hid.length?`<p class="rc-q">❓ ${hid.map(i=>ST[i]).join(', ')} hidden</p>`:''}${c.checked?`<p><b>${c.mole?'🐀 THIS IS A COP':c.fake?'🤥 LYING ABOUT EVERYTHING':'✅ clean-ish'}</b></p>`:''}</div><div class="rc-r">${radar(vs,null,1)}</div><div class="row rc-b">${c.checked?'':`<button class="alt" data-check="${c.k}">Check $250</button>`}<button data-hire="${c.k}">Hire $${c.p||400}</button><button class="alt" data-pass="${c.k}">Nah</button></div></div>`}).join('');
+ $('book').innerHTML=S.book.map((c,n)=>{const hid=c.h.filter((x,i)=>!c.checked&&c.h.indexOf(x)==i),vs=c.s.map((v,i)=>hid.includes(i)?0:v);return`<div class="card rc${n%2?' flip':''}"><div class="rc-f">${face(c,96)}<b>${esc(c.n)}</b><small>${QT[c.q||0][3]}</small></div><div class="rc-r">${radar(vs,null,1,0,18)}<p>${esc(c.b)}</p>${hid.length?`<p class="rc-q">❓ ${hid.map(i=>ST[i]).join(', ')} hidden</p>`:''}${c.checked?`<p><b>${c.mole?'🐀 THIS IS A COP':c.fake?'🤥 LYING ABOUT EVERYTHING':'✅ clean-ish'}</b></p>`:''}</div><div class="row rc-b">${c.checked?'':`<button class="alt" data-check="${c.k}">Check $250</button>`}<button data-hire="${c.k}">Hire $${c.p||400}</button><button class="alt" data-pass="${c.k}">Nah</button></div></div>`}).join('');
  const now=Date.now();
  const JI=[['🍼','PETTY'],['🧺','PETTY'],['🏪','HEIST'],['⛽','HEIST'],['🎱','CON'],['💍','HEIST'],['🛥️','CON'],['🏦','HEIST'],['🦒','WEIRD'],['🐒','LEGEND'],['🎺','BAIT'],['🕵️','BAIT'],['🍋','PETTY'],['🅿️','PETTY'],['🏷️','CON'],['🌮','HEIST'],['🚗','PETTY'],['📚','HEIST'],['🧁','CON'],['🕹️','HEIST']];
  const fr=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>now)),fitJ=i=>fr.length?Math.max(...fr.map(c=>odds([c.k],JOBS[i]))):0;
