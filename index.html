@@ -9,7 +9,7 @@ header{display:flex;gap:16px;align-items:center;padding:10px 18px;color:#e8d9b8;
 h1{font:400 38px Anton,Impact,sans-serif;letter-spacing:4px;margin:0;color:#f3e6c4;text-shadow:0 0 24px #ffb84a88}
 h1 small{display:block;font:12px 'Special Elite';letter-spacing:2px;color:#a8875a;text-shadow:none}
 .stat{border:1px solid #5a452a;padding:6px 10px;background:#15100a}
-.fz{width:180px;height:8px;background:#2a1d12;margin-top:4px}.fz{position:relative}.fz u{position:absolute;top:0;height:100%;background:repeating-linear-gradient(45deg,#d4261c,#d4261c 3px,#fff 3px,#fff 6px);opacity:.85;transition:all .5s}.fz i{display:block;height:100%;background:linear-gradient(90deg,#d9a520,#d4261c);transition:width .5s}
+.fz{width:100%;height:8px;background:#2a1d12;margin-top:4px}.fz{position:relative}.fz u{position:absolute;top:0;height:100%;background:#d4261c80;border:2px solid #d4261c;box-sizing:border-box;transition:all .5s}.fz i{display:block;height:100%;background:linear-gradient(90deg,#d9a520,#d4261c);transition:width .5s}
 button{font:inherit;cursor:pointer;background:#8f1d16;color:#f7ecd2;border:0;padding:7px 11px;box-shadow:2px 3px 0 #0008}
 button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}button.alt{background:#3a2e1f}
 .grid{display:grid;grid-template-columns:1fr 1.35fr .85fr;gap:14px;padding:0 14px 30px}
@@ -56,7 +56,7 @@ button:hover{filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}bu
 @media(max-width:760px){
  header{padding:8px;gap:6px;position:relative}
  h1,#rank{display:none}
- header .stat{font-size:12px;padding:5px 6px}.fz{width:88px;height:6px;margin-top:3px}
+ header .stat{font-size:12px;padding:5px 6px}header .fz{width:100%;height:8px;margin-top:3px}
  #burger{display:block;margin-left:auto;font-size:22px;padding:6px 12px;background:#3a2e1f;order:2}
  header>button:not(#burger){display:none;order:3;width:100%}
  header.open{flex-wrap:wrap}header.open>button:not(#burger){display:block}
@@ -195,7 +195,7 @@ body{padding-bottom:0!important}
 <section class="scr" id="p-stash"><div class="sh"><span id="stT"></span></div><div id="st" class="tg"></div></section>
 <section class="scr" id="p-crew"><div class="sh">HIRE SOMEONE</div><div class="cards" id="book"></div></section>
 <section class="scr" id="p-phone"><div class="sh">WHAT HAPPENED</div><div class="log" id="log"></div></section>
-</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 36</div></nav></div>
+</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 37</div></nav></div>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
