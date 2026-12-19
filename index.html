@@ -195,7 +195,7 @@ body{padding-bottom:0!important}
 <section class="scr" id="p-stash"><div class="sh"><span id="stT"></span></div><div id="st" class="tg"></div></section>
 <section class="scr" id="p-crew"><div class="sh">HIRE SOMEONE</div><div class="cards" id="book"></div></section>
 <section class="scr" id="p-phone"><div class="sh">WHAT HAPPENED</div><div class="log" id="log"></div></section>
-</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 42</div></nav></div>
+</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 43</div></nav></div>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
@@ -213,7 +213,7 @@ const JOBS=[
 ['Pawn shop',1,180,4200,[3,7,2,5,1],'Motion sensors and a parrot.'],
 ['Yacht wedding',1,300,7500,[4,3,1,5,8],'Black tie. Do NOT send Larry types.'],
 ['First National Bank',2,600,22000,[4,5,9,8,2],'Everything is bad in there.'],
-['The mayor\'s giraffe',2,900,40000,[8,7,1,4,6],'It is very tall. People will notice.'],
+['Steal a zoo giraffe',2,900,40000,[8,7,1,4,6],'It is very tall. People will notice.'],
 ['MONKEY STOLE YOUR PEACHES',2,1800,150000,[10,10,10,10,10],'Nobody has ever come back.'],
 ['Rob a cop convention with a kazoo',3,20,0,[10,10,10,10,10],'BAIT. They will get busted. The fuzz will love it.'],
 ['Shoplift from the FBI gift shop',3,30,0,[10,10,10,10,10],'BAIT. Send someone you do not like.'],
@@ -356,6 +356,7 @@ function render(){S.crew.forEach(c=>{if(c.pts>0&&c.s.every(v=>v>=10))c.pts=0});
 function offer(){const want=Math.min(8,Math.max(4,Math.ceil(S.crew.length*.6)+2));S.skip=S.skip||[];S.offer=(S.offer||[0,1,2]).filter(i=>JOBS[i]&&JOBS[i][1]!=3&&stOk(i));S.tips=S.tips||[];S.stories=S.stories||{};S.tips.forEach(i=>{if(!S.offer.includes(i))S.offer.unshift(i)});
  const cap=S.earned<5e3?5:S.earned<3e4?7:JOBS.length;
  while(S.offer.length<want){let pool=JOBS.map((j,i)=>i).filter(i=>!S.offer.includes(i)&&!S.skip.includes(i)&&(!(JOBS[i][7]&&JOBS[i][7].leg)||S.tips.includes(i))&&JOBS[i][1]!=3&&stOk(i)&&(JOBS[i][6]!=null?S.earned>=JOBS[i][6]:i<cap));if(!pool.length){if(S.skip.length>1){S.skip=S.skip.slice(-1);continue}break}const pk=P(pool);S.offer.push(pk);const ex=JOBS[pk][7];if(ex&&ex.req!=null&&!hasItem(ex.req)&&Math.random()<.35){const sup=supplier(ex.req);if(sup>=0&&!S.offer.includes(sup)&&S.earned>=(JOBS[sup][6]||0))S.offer.push(sup)}}
+ if(!S.offer.some(i=>JOBS[i][7]&&JOBS[i][7].story)){const av=JOBS.map((j,i)=>i).filter(i=>JOBS[i][7]&&JOBS[i][7].story&&stOk(i)&&!S.skip.includes(i)&&!S.offer.includes(i));if(av.length){if(S.offer.length>=want)S.offer.pop();S.offer.push(P(av))}}
  return S.offer.slice().sort((a,b)=>JOBS[a][1]-JOBS[b][1]||JOBS[a][3]-JOBS[b][3])}
 function supplier(k){return JOBS.findIndex(j=>j[7]&&j[7].loot&&j[7].loot[0]==k)}
 let autoT;function show(h,auto){clearTimeout(autoT);$('paper').innerHTML=(auto?'<div id="auto"></div>':'')+h;$('modal').style.display='grid';if(auto)autoT=setTimeout(()=>{if($('modal').style.display=='grid'&&$('auto'))hide()},10000)}
