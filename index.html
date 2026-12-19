@@ -191,11 +191,11 @@ body{padding-bottom:0!important}
 <button id="prompt"></button>
 <div id="app"><main id="scr">
 <section class="scr on" id="p-jobs"><div id="jt" class="tg"></div></section>
-<section class="scr" id="p-mycrew"><div class="sh"><span id="teamT"></span><select id="sort"><option value="free">Needs first</option><option value="0">Speed</option><option value="1">Stealth</option><option value="2">Boom</option><option value="3">Brains</option><option value="4">Charm</option></select></div><div id="ct" class="tg"></div></section>
+<section class="scr" id="p-mycrew"><div class="sh"><span id="teamT"></span><select id="sort"><option value="free">Needs first</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="hi">Highest total stats</option><option value="lo">Lowest total stats</option></select></div><div id="ct" class="tg"></div></section>
 <section class="scr" id="p-stash"><div class="sh"><span id="stT"></span></div><div id="st" class="tg"></div></section>
 <section class="scr" id="p-crew"><div class="sh">HIRE SOMEONE</div><div class="cards" id="book"></div></section>
 <section class="scr" id="p-phone"><div class="sh">WHAT HAPPENED</div><div class="log" id="log"></div></section>
-</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 27</div></nav></div>
+</main><nav class="rail"><button data-t="jobs" id="r-jobs" class="on" style="--c:#8f1d16" aria-label="Jobs">🎯<small>Jobs</small></button><button data-t="mycrew" id="r-mycrew" style="--c:#2f7d4c" aria-label="Crew">👥<small>Crew</small></button><button data-t="stash" id="r-stash" style="--c:#c9871a" aria-label="Stash">🎒<small>Stash</small></button><button data-t="crew" id="r-crew" style="--c:#2a5d9f" aria-label="Hire">🛒<small>Hire</small></button><button data-t="phone" id="r-phone" style="--c:#555" aria-label="News">📰<small>News</small></button><div id="ver" style="font-size:9px;color:#f3e6c488;text-align:center;margin-top:auto">build 28</div></nav></div>
 <div id="modal"><div class="paper" id="paper"></div></div>
 <script>
 const URL_='https://rfltqvpqxkvqftqtziuv.supabase.co/rest/v1/rpc/',KEY='sb_publishable_8PpzJbCoLyk41xtjKJV-oQ_ACnBgHSM';
@@ -313,7 +313,7 @@ function render(){S.crew.forEach(c=>{if(c.pts>0&&c.s.every(v=>v>=10))c.pts=0});
  $('cash').textContent='$'+Math.round(S.cash).toLocaleString();$('fuzz').style.width=S.fuzz+'%';
  $('repT').textContent=(r=>r<=-10?'hated':r<0?'shady':r<10?'unknown':r<25?'liked':'loved')(S.rep||0);$('fuzzT').textContent=['who?','curious','sniffing','has a folder','outside your house'][Math.min(4,S.fuzz/21|0)]+' '+Math.round(S.fuzz)+'%';
  $('rank').textContent=['Heist Intern','Heist Peasant','Heist Baron','Heist Duke','Heist King'][S.earned<5e3?0:S.earned<3e4?1:S.earned<1e5?2:S.earned<5e5?3:4];
- const RN=c=>S.runs.find(r=>r.keys.includes(c.k)),srt=$('sort').value,rank=c=>srt=='free'?(c.pts>0?-1:c.jail?3:c.job?2:c.rest>Date.now()?1:0):-c.s[srt];
+ const tot=c=>c.s.reduce((a,b)=>a+b,0),RN=c=>S.runs.find(r=>r.keys.includes(c.k)),srt=$('sort').value,rank=c=>srt=='free'?(c.pts>0?-1:c.jail?3:c.job?2:c.rest>Date.now()?1:0):srt=='new'?-S.crew.indexOf(c):srt=='old'?S.crew.indexOf(c):srt=='hi'?-tot(c):tot(c);
  $('teamT').textContent='MY CREW ('+S.crew.length+')';
  $('ct').innerHTML=S.crew.slice().sort((a,b)=>rank(a)-rank(b)).map(c=>{const r=RN(c);return`<button class="guy ${c.pts>0?'lv ':''}${c.jail?'jail':c.job?'out':c.rest>Date.now()?'rest':''}" data-guy="${c.k}">${face(c,46)}<b>${esc(c.n)}</b>${(c.g||[]).map(k=>ITEMS[k][3]).join("")}<span>${c.jail?'🔒 in jail':r?'Doing: '+esc(JOBS[r.j][0]):c.rest>Date.now()?'😴 resting '+Math.ceil((c.rest-Date.now())/1000)+'s':'😎 free'}</span>${c.pts>0?'<span>⬆️ level up</span>':''}</button>`}).join('')||'<div class="msg">You have nobody. Go to HIRE.</div>';
  {const back=S.runs.find(r=>r.z<=Date.now()),up=S.crew.find(c=>c.pts>0),free=S.crew.filter(c=>!c.job&&!c.jail&&!(c.rest>Date.now())).length;
